@@ -9,8 +9,8 @@ interface SubcategoryNavProps {
   onChange: (value: string) => void
 }
 
-/** Must match the real row's `gap-x-8` (2rem) so width math lines up. */
-const GAP_PX = 32
+/** Must match the real row's `gap-x-2` so width math lines up. */
+const GAP_PX = 8
 
 export function SubcategoryNav({ options, value, onChange }: SubcategoryNavProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -89,13 +89,13 @@ export function SubcategoryNav({ options, value, onChange }: SubcategoryNavProps
       {/* Desktop: single-row tabs, overflow collapses into "More" */}
       <div
         ref={containerRef}
-        className="relative hidden min-w-0 flex-nowrap items-center gap-x-8 lg:flex"
+        className="relative hidden min-w-0 flex-nowrap items-center gap-x-2 lg:flex"
       >
-        <button onClick={() => onChange('All')} className={subTabClass(value === 'All')}>
+        <button aria-pressed={value === 'All'} onClick={() => onChange('All')} className={subTabClass(value === 'All')}>
           All
         </button>
         {visible.map((s) => (
-          <button key={s} onClick={() => onChange(s)} className={subTabClass(value === s)}>
+          <button key={s} aria-pressed={value === s} onClick={() => onChange(s)} className={subTabClass(value === s)}>
             {s}
           </button>
         ))}
@@ -103,6 +103,7 @@ export function SubcategoryNav({ options, value, onChange }: SubcategoryNavProps
           <div ref={menuRef} className="relative">
             <button
               onClick={() => setMoreOpen((o) => !o)}
+              aria-expanded={moreOpen}
               className={[subTabClass(overflowActive), 'flex items-center gap-1'].join(' ')}
             >
               More
@@ -113,13 +114,14 @@ export function SubcategoryNav({ options, value, onChange }: SubcategoryNavProps
                 {overflow.map((s) => (
                   <button
                     key={s}
+                    aria-pressed={value === s}
                     onClick={() => {
                       onChange(s)
                       setMoreOpen(false)
                     }}
                     className={[
                       'block w-full px-4 py-2 text-left text-xs tracking-[0.12em] uppercase transition-colors',
-                      value === s ? 'text-foreground' : 'text-foreground/60 hover:text-foreground',
+                      value === s ? 'bg-gold/15 text-foreground' : 'text-foreground/75 hover:bg-gold/10 hover:text-foreground',
                     ].join(' ')}
                   >
                     {s}
@@ -132,7 +134,7 @@ export function SubcategoryNav({ options, value, onChange }: SubcategoryNavProps
 
         {/* Off-screen measuring row: same markup, used only to read natural widths */}
         <div
-          className="pointer-events-none absolute top-0 left-0 -z-10 flex items-center gap-x-8 opacity-0"
+          className="pointer-events-none absolute top-0 left-0 -z-10 flex items-center gap-x-2 opacity-0"
           aria-hidden
         >
           <button
@@ -169,9 +171,10 @@ export function SubcategoryNav({ options, value, onChange }: SubcategoryNavProps
 
       {/* Mobile: compact dropdown covering every existing subcategory */}
       <select
+        aria-label="Subcategory"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="block w-full border border-border/70 bg-background px-4 py-3 text-xs tracking-[0.14em] text-foreground uppercase lg:hidden"
+        className="block w-full border border-foreground/25 bg-card px-4 py-3 text-xs tracking-[0.14em] text-foreground uppercase transition-colors hover:border-gold-foreground lg:hidden"
       >
         <option value="All">All</option>
         {options.map((s) => (
@@ -186,7 +189,7 @@ export function SubcategoryNav({ options, value, onChange }: SubcategoryNavProps
 
 function subTabClass(active: boolean) {
   return [
-    'shrink-0 border-b-2 pb-1 text-xs tracking-[0.16em] whitespace-nowrap uppercase transition-colors',
-    active ? 'border-gold text-foreground' : 'border-transparent text-foreground/50 hover:text-foreground/80',
+    'min-h-9 shrink-0 border px-3 py-2 text-xs tracking-[0.12em] whitespace-nowrap uppercase transition-colors',
+    active ? 'border-gold-foreground bg-gold/15 text-foreground' : 'border-foreground/25 bg-card text-foreground hover:border-gold-foreground hover:bg-gold/15',
   ].join(' ')
 }

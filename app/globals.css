@@ -37,11 +37,11 @@
 :root {
   color-scheme: light;
   /* Ivory / warm white */
-  --background: oklch(0.977 0.006 85);
+  --background: #eeeae2;
   --foreground: oklch(0.22 0.006 60);
-  --card: oklch(0.988 0.005 85);
+  --card: var(--background);
   --card-foreground: oklch(0.22 0.006 60);
-  --popover: oklch(0.988 0.005 85);
+  --popover: var(--background);
   --popover-foreground: oklch(0.22 0.006 60);
   /* Charcoal */
   --primary: oklch(0.24 0.006 60);
@@ -75,5 +75,30 @@
 @layer utilities {
   .tracking-luxe {
     letter-spacing: 0.22em;
+  }
+}
+
+.catalog-theme {
+  --background: #f3ede3;
+  --card: var(--background);
+  --popover: var(--background);
+}
+
+.catalog-theme .catalog-photo:not([src*="-warm-ivory.webp"], [src*="-soft-white.webp"]) {
+  filter: url('/images/catalog/warm-ivory-filter.svg#studio');
+}
+
+.catalog-controls :where(button:not(:disabled), select:not(:disabled)) {
+  cursor: pointer;
+}
+
+.catalog-controls :where(button, select):focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-controls :where(button:not(:disabled)):active {
+    translate: 0 1px;
   }
 }

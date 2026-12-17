@@ -1,0 +1,13 @@
+const fs = require('node:fs');
+const manifest = JSON.parse(fs.readFileSync('docs/chain-gallery-jobs.json', 'utf8'));
+const slugs = [...new Set(manifest.jobs.map(job => job.productSlug))];
+const complete = slugs.filter(slug => manifest.jobs.filter(job => job.productSlug === slug).every(job => fs.existsSync(job.savedImage)));
+const file = 'lib/products.ts';
+const source = fs.readFileSync(file, 'utf8');
+const start = source.indexOf('// BEGIN COMPLETED CHAIN GALLERIES');
+const end = source.indexOf('// END COMPLETED CHAIN GALLERIES', start);
+if (start < 0 || end < 0) throw new Error('Gallery publication markers missing');
+const block = '// BEGIN COMPLETED CHAIN GALLERIES\nconst completedChainGallerySlugs = new Set<string>(' + JSON.stringify(complete, null, 2) + ')\n';
+const updated = source.slice(0, start) + block + source.slice(end);
+if (updated !== source) fs.writeFileSync(file, updated);
+console.log(JSON.stringify({enabled: complete, waiting: slugs.filter(slug => !complete.includes(slug))}));

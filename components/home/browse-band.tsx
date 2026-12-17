@@ -4,7 +4,7 @@ import { productTypes } from '@/lib/products'
 
 export function BrowseBand() {
   return (
-    <section className="border-t border-border/70 bg-secondary/30">
+    <section className="border-t border-border/70 bg-background">
       <div className="mx-auto grid max-w-7xl gap-0 lg:grid-cols-2">
         <div className="relative min-h-[340px] overflow-hidden border-b border-border/70 lg:border-b-0 lg:border-r">
           <Image

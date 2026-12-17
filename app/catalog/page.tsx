@@ -1,18 +1,7 @@
-import { SiteHeader } from '@/components/site-header'
+import { redirect } from 'next/navigation'
+import { CatalogSiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { CatalogView } from '@/components/catalog/catalog-view'
-import type { Collection, ProductType } from '@/lib/products'
-
-const validCollections: Collection[] = ['Gold', 'Diamond', 'Lab Diamond', 'Watches']
-const validTypes: ProductType[] = [
-  'Chains',
-  'Bracelets',
-  'Rings',
-  'Pendants',
-  'Anklets',
-  'Timepieces',
-  'Earrings',
-]
 
 export default async function CatalogPage({
   searchParams,
@@ -20,18 +9,13 @@ export default async function CatalogPage({
   searchParams: Promise<{ collection?: string; type?: string }>
 }) {
   const params = await searchParams
-  const collection = validCollections.find((c) => c === params.collection)
-  const type = validTypes.find((t) => t === params.type)
+  if (params.collection === 'Diamond' && params.type === 'Chains') redirect('/catalog/diamond-chains')
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+    <div className="catalog-theme flex min-h-screen flex-col bg-background">
+      <CatalogSiteHeader />
       <main className="flex-1">
-        <CatalogView
-          key={`${collection ?? 'all'}-${type ?? 'all'}`}
-          initialCollection={collection}
-          initialType={type}
-        />
+        <CatalogView />
       </main>
       <SiteFooter />
     </div>

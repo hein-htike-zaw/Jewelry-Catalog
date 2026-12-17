@@ -6,7 +6,7 @@ import { X } from 'lucide-react'
 const TERMS = [
   {
     title: 'Trade Accounts',
-    body: 'Melano Creation sells to the trade only. A valid business license, resale certificate or tax ID is required to open an account and view wholesale pricing. Accounts are reviewed and approved before the first order.',
+    body: 'Eddie & Co. and Melano Creation sell wholesale jewelry to the trade only. A valid business license, resale certificate or tax ID is required to open an account and view wholesale pricing. Accounts are reviewed and approved before the first order.',
   },
   {
     title: 'Minimum Orders & Pricing',
@@ -45,7 +45,7 @@ export function TermsOfTrade() {
             <div className="flex items-start justify-between border-b border-border/70 px-8 pt-8 pb-6 lg:px-10">
               <div>
                 <p className="text-xs tracking-luxe text-gold-foreground uppercase">
-                  Melano Creation
+                  Eddie &amp; Co. &middot; Melano Creation
                 </p>
                 <h3 className="mt-3 font-serif text-3xl text-foreground">
                   Terms of Trade

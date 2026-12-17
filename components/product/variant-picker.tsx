@@ -1,161 +1,159 @@
 'use client'
 
 import { useState } from 'react'
-import type { Construction, Cut, Finish, MetalColor, ProductVariant } from '@/lib/products'
-
-const COLOR_HEX: Record<MetalColor, string> = {
-  Yellow: '#D8B04A',
-  Rose: '#E3B3A4',
-  White: '#E4E2DD',
-}
-
-function swatchBackground(color: MetalColor, finish: Finish) {
-  if (finish === 'Plain') return COLOR_HEX[color]
-  const accent = color === 'White' ? COLOR_HEX.Yellow : COLOR_HEX.White
-  return `linear-gradient(135deg, ${COLOR_HEX[color]} 50%, ${accent} 50%)`
-}
-
-function uniqueValues<T, K extends keyof T>(items: T[], key: K): NonNullable<T[K]>[] {
-  const values = items.map((item) => item[key]).filter((v): v is NonNullable<T[K]> => v != null)
-  return [...new Set(values)]
-}
+import { ToggleRow } from '@/components/product/toggle-row'
+import { MetalSwatch } from '@/components/product/metal-swatch'
+import type { Karat, MetalColor, ProductSize, ProductVariant } from '@/lib/products'
+import { useProductVariant } from '@/components/product/product-variant-context'
+import { chainColorLabel, selectKaratVariant, selectVariantAxis, usesBaseKarat, variantAxisOptions, variantColorOptions, type VariantAxis } from '@/lib/product-variants'
 
 export function VariantPicker({
   lengths = [],
   variants = [],
+  sizes,
+  compactLink = false,
+  showColorName = false,
+  picturedColor,
+  karat,
 }: {
   lengths?: string[]
   variants?: ProductVariant[]
+  sizes?: ProductSize[]
+  compactLink?: boolean
+  showColorName?: boolean
+  picturedColor?: MetalColor
+  karat?: Karat
 }) {
-  // Axes appear in a fixed order — Length, then Construction, then Cut,
-  // then Color — so the layout stays predictable across products even as
-  // more products pick up more axes. Each row only renders when the
-  // product actually varies on it.
-  const [length, setLength] = useState(lengths[0])
+  const sharedVariant = useProductVariant()
+  // Optional axes are derived from stored combinations, never a Cartesian product.
+  const [length, setLength] = useState(compactLink ? undefined : lengths[0])
+  const [localVariant, setLocalVariant] = useState<ProductVariant | undefined>(variants[0])
+  const selected = sharedVariant ? sharedVariant.variant : localVariant
+  const selectedKarat = selected?.karat ?? karat
+  const karatOptions = [...new Set(variants.flatMap((variant) => {
+    const value = variant.karat ?? karat
+    return value ? [value] : []
+  }))].sort()
+  const sameKaratVariants = variants.filter((variant) => (variant.karat ?? karat) === selectedKarat)
+  const constructions = variantAxisOptions(sameKaratVariants, selected, 'construction')
+  const cuts = variantAxisOptions(sameKaratVariants, selected, 'cut')
+  const surfaces = variantAxisOptions(sameKaratVariants, selected, 'surface')
+  const options = variantColorOptions(sameKaratVariants, selected)
+  const sizeGuide = sharedVariant?.sizeGuide ?? selected?.sizeGuide
+  const sizeViews = sizeGuide?.views ?? []
+  const baseKaratSelected = usesBaseKarat(selected, karat)
+  const savedSizes = selected?.sizes ?? (baseKaratSelected ? sizes : undefined)
+  const sizeRows = savedSizes ?? sizeViews
+  const widthMm = sharedVariant?.widthMm
+  const lengthInches = sharedVariant?.lengthInches
+  const previewWidths = [...new Set(sizeRows.map((row) => row.widthMm).filter((width) => width != null))].sort((a, b) => a - b)
+  const previewLengths = [...new Set(sizeRows.filter((row) => widthMm == null || row.widthMm === widthMm).map((row) => row.lengthInches).filter((length) => length != null))].sort((a, b) => a - b)
 
-  const constructions = uniqueValues(variants, 'construction')
-  const [construction, setConstruction] = useState<Construction>(constructions[0])
-
-  const afterConstruction = variants.filter((v) => v.construction === construction)
-  const cuts = uniqueValues(afterConstruction, 'cut')
-  const [cut, setCut] = useState<Cut | undefined>(cuts[0])
-
-  const options = cuts.length
-    ? afterConstruction.filter((v) => v.cut === cut)
-    : afterConstruction
-  const [selected, setSelected] = useState<ProductVariant | undefined>(options[0])
-
-  const changeConstruction = (c: Construction) => {
-    setConstruction(c)
-    const pool = variants.filter((v) => v.construction === c)
-    const poolCuts = uniqueValues(pool, 'cut')
-    const nextCut = poolCuts[0]
-    setCut(nextCut)
-    const nextOptions = poolCuts.length ? pool.filter((v) => v.cut === nextCut) : pool
-    setSelected(nextOptions[0])
+  const selectVariant = (variant: ProductVariant | undefined) => {
+    if (sharedVariant) sharedVariant.setVariant(variant)
+    else setLocalVariant(variant)
   }
 
-  const changeCut = (c: Cut) => {
-    setCut(c)
-    const nextOptions = afterConstruction.filter((v) => v.cut === c)
-    setSelected(nextOptions[0])
+  const changeAxis = (axis: VariantAxis, value: string) => {
+    const next = selectVariantAxis(sameKaratVariants, selected, axis, value)
+    if (next) selectVariant(next)
   }
 
-  if (lengths.length === 0 && variants.length === 0) return null
+  if (!compactLink && !sizeRows.length && !lengths.length && !variants.length) return null
+
+  const finishControls = (
+    <>
+      {surfaces.length > 1 && <ToggleRow inline={compactLink} label="Gold finish" options={surfaces} value={selected?.surface ?? ''} onChange={(value) => changeAxis('surface', value)} />}
+      {selected?.surface === 'Pavé' && <p className="text-xs text-muted-foreground">Pavé is a textured gold finish. No stones. The pattern is limited to small white-toned link faces, with polished yellow gold elsewhere.</p>}
+
+    </>
+  )
 
   return (
-    <div className="mt-8 space-y-5 border-t border-border/70 pt-8">
-      {lengths.length > 1 && (
-        <ToggleRow label="Length" options={lengths} value={length} onChange={setLength} />
+    <div className={compactLink ? 'mt-7 space-y-3' : 'mt-8 space-y-5 border-t border-border/70 pt-8'}>
+      {compactLink && selectedKarat && (
+        <ToggleRow inline label="Karat" options={karatOptions.length ? karatOptions : [selectedKarat]} value={selectedKarat}
+          onChange={karatOptions.length > 1
+            ? (value) => selectVariant(selectKaratVariant(variants, selected, value, karat)) : undefined} />
       )}
-
+      {compactLink && !selectedKarat && <ToggleRow inline label="Karat" options={['By inquiry']} value="By inquiry" />}
       {constructions.length > 1 && (
         <ToggleRow
+          inline={compactLink}
           label="Construction"
           options={constructions}
-          value={construction}
-          onChange={changeConstruction}
+          value={selected?.construction ?? ''}
+          onChange={(value) => changeAxis('construction', value)}
         />
       )}
+      {constructions.length === 1 && (compactLink
+        ? <ToggleRow inline label="Construction" options={constructions} value={constructions[0]} />
+        : <p className="text-sm text-muted-foreground">Construction: <span className="text-foreground">{constructions[0]}</span></p>)}
+      {selected?.availabilityByInquiry && <p className="text-xs text-muted-foreground">{selected.construction} availability by inquiry.</p>}
 
       {cuts.length > 1 && (
-        <ToggleRow label="Cut" options={cuts} value={cut as Cut} onChange={changeCut} />
+        <ToggleRow inline={compactLink} label="Cut" options={cuts} value={selected?.cut ?? ''} onChange={(value) => changeAxis('cut', value)} />
       )}
+      {cuts.length === 1 && (compactLink
+        ? <ToggleRow inline label="Cut" options={cuts} value={cuts[0]} />
+        : <p className="text-sm text-muted-foreground">Cut: <span className="text-foreground">{cuts[0]}</span></p>)}
 
-      {selected && (
-        <div>
-          <p className="mb-3 text-xs tracking-luxe text-muted-foreground uppercase">Color</p>
-          <div className="flex flex-wrap gap-3">
+      {selected && !selected.unconfirmedAppearance && (
+        <div className={compactLink ? 'grid gap-2 sm:grid-cols-[5.75rem_minmax(0,1fr)] sm:items-center' : undefined}>
+          <p className={compactLink ? 'text-sm font-medium' : 'mb-3 text-xs tracking-luxe text-muted-foreground uppercase'}>{compactLink ? 'Gold Color' : 'Color'}</p>
+          <div className="flex flex-wrap items-center gap-3">
             {options.map((v) => {
               const isSelected = v.color === selected.color && v.finish === selected.finish
-              const swatch = (
-                <span
-                  className="block size-full rounded-full border border-border/60"
-                  style={{ background: swatchBackground(v.color, v.finish) }}
-                />
-              )
-              return options.length > 1 ? (
-                <button
-                  key={`${v.color}-${v.finish}`}
-                  onClick={() => setSelected(v)}
-                  aria-label={`${v.color} ${v.finish}`}
-                  className={[
-                    'size-8 shrink-0 rounded-full border-2 transition-colors',
-                    isSelected ? 'border-gold' : 'border-transparent hover:border-border',
-                  ].join(' ')}
-                >
-                  {swatch}
-                </button>
-              ) : (
-                <span
-                  key={`${v.color}-${v.finish}`}
-                  aria-label={`${v.color} ${v.finish}`}
-                  className="size-8 shrink-0 rounded-full border-2 border-gold p-0"
-                >
-                  {swatch}
-                </span>
+              return (
+                <div key={v.id ?? `${v.color}-${v.finish}`} className={showColorName ? 'flex flex-col items-center gap-1 text-center' : undefined}>
+                  <MetalSwatch color={v.color} finish={v.finish}
+                    label={showColorName ? chainColorLabel(v) : `${v.color} ${v.finish}`} selected={isSelected}
+                    onClick={options.length > 1 ? () => selectVariant(v) : undefined} />
+                  {showColorName && (
+                    <span className={`text-xs ${isSelected ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>
+                      {chainColorLabel(v)}
+                    </span>
+                  )}
+                </div>
               )
             })}
           </div>
-          <p className="mt-3 text-sm text-foreground">
+          {!compactLink && <p className="mt-3 text-sm text-foreground">
             {selected.color} · {selected.finish}
-          </p>
+            {selected.surface ? ` · ${selected.surface === 'Pavé' ? 'Pavé gold finish' : 'Regular gold finish'}` : ''}
+            {selected.profile ? ` · ${selected.profile} profile` : ''}
+          </p>}
         </div>
       )}
-    </div>
-  )
-}
+      {!selected && picturedColor && (
+        <div className="grid gap-2 sm:grid-cols-[5.75rem_minmax(0,1fr)] sm:items-center">
+          <p className="text-sm font-medium">Gold Color</p>
+          <div className="inline-flex items-center gap-2">
+            <MetalSwatch color={picturedColor} label={`${picturedColor} Gold shown`} selected />
+            <span className="text-xs text-muted-foreground">{picturedColor} Gold shown</span>
+          </div>
+        </div>
+      )}
+      {compactLink && finishControls}
+      {sizeRows.length > 0 && (
+        <div className={compactLink ? 'space-y-3 border-t border-border/70 pt-4' : 'space-y-5'}>
+          {previewWidths.length > 0 && <ToggleRow inline={compactLink} label="Width" options={previewWidths.map((width) => `${width} mm`)} value={widthMm == null ? '' : `${widthMm} mm`}
+            onChange={(value) => sharedVariant?.setWidthMm(parseFloat(value))} />}
+          {previewLengths.length > 0 && <ToggleRow inline={compactLink} label={sizeGuide?.lengthLabel ?? 'Length'} options={previewLengths.map((inches) => `${inches}"`)} value={lengthInches == null ? '' : `${lengthInches}"`}
+            onChange={(value) => sharedVariant?.setLengthInches(parseFloat(value))} />}
+          {!compactLink && sizeViews.length > 0 && (sizeGuide?.inquiryOnly || sizeGuide?.approximate) && (
+            <p className="text-[13px] leading-relaxed text-gold-foreground">{sizeGuide?.referenceNote ? 'Dimensions are shown for reference.' : 'Approximate visual size guide.'}</p>
+          )}
+        </div>
+      )}
+      {baseKaratSelected && !savedSizes && !sizeViews.length && lengths.length > 1 && (
+        <ToggleRow inline={compactLink} label="Length" options={lengths} value={length ?? ''} onChange={(value) => {
+          setLength(value)
+          sharedVariant?.setLengthInches(parseFloat(value))
+        }} />
+      )}
 
-function ToggleRow<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string
-  options: T[]
-  value: T
-  onChange: (v: T) => void
-}) {
-  return (
-    <div>
-      <p className="mb-3 text-xs tracking-luxe text-muted-foreground uppercase">{label}</p>
-      <div className="flex gap-2">
-        {options.map((o) => (
-          <button
-            key={o}
-            onClick={() => onChange(o)}
-            className={[
-              'border px-4 py-2 text-xs tracking-[0.14em] uppercase transition-colors',
-              o === value
-                ? 'border-gold text-foreground'
-                : 'border-border/70 text-foreground/60 hover:text-foreground',
-            ].join(' ')}
-          >
-            {o}
-          </button>
-        ))}
-      </div>
+      {!compactLink && finishControls}
     </div>
   )
 }

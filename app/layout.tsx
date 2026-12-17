@@ -1,32 +1,32 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Cormorant_Garamond, Jost } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const cormorant = localFont({
+  src: './fonts/cormorant-garamond-latin.woff2',
+  weight: '400 700',
   variable: '--font-cormorant',
   display: 'swap',
 })
 
-const jost = Jost({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+const jost = localFont({
+  src: './fonts/jost-latin.woff2',
+  weight: '300 600',
   variable: '--font-jost',
   display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: 'Melano Creation | Wholesale Fine Jewelry',
+  title: 'Eddie & Co. | Melano Creation — Wholesale Fine Jewelry',
   description:
-    'A private wholesale showroom of fine gold, diamond, lab diamond jewelry and timepieces for trade buyers.',
+    'Wholesale jewelry from Eddie & Co. and Melano Creation: fine gold, natural and lab-grown diamond jewelry, and timepieces for the trade.',
   generator: 'v0.app',
 }
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: '#f6f3ec',
+  themeColor: '#eeeae2',
 }
 
 export default function RootLayout({

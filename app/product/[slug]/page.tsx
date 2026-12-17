@@ -1,12 +1,24 @@
-import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { ChevronRight } from 'lucide-react'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { CatalogBreadcrumbItem } from '@/components/catalog/catalog-breadcrumb-item'
+import { catalogProductSubcategory, catalogScopeHref } from '@/lib/catalog-navigation'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { ProductGallery } from '@/components/product/product-gallery'
-import { InquiryDialog } from '@/components/product/inquiry-dialog'
+import { HoopPairWeight, HoopSizeOptions } from '@/components/product/hoop-size-options'
+import { PendantSizeOptions, PendantSizeValue } from '@/components/product/pendant-size-options'
+import { ProductBackLink } from '@/components/product/product-back-link'
+import { WeddingBandOptions, WeddingBandWeight } from '@/components/product/wedding-band-options'
+import { ringSizeLabel, ringSpecifications, weddingBandPreviewLabel } from '@/lib/ring-sizing'
+import { defaultWeddingBandVariant } from '@/lib/wedding-band-variants'
+import { usesGoldLinkTemplate } from '@/lib/gold-link-catalog'
+import { catalogPrice } from '@/lib/catalog-price'
+import { chainVariantReference } from '@/lib/product-variants'
+import { classicHoopsSlug } from '@/lib/hoop-sizing'
+import { earringReferenceSpecs } from '@/lib/earring-reference-specs'
 import { ProductCard } from '@/components/product-card'
 import { VariantPicker } from '@/components/product/variant-picker'
+import { ProductSpecifications } from '@/components/product/product-specifications'
+import { ProductVariantProvider } from '@/components/product/product-variant-context'
 import { getProduct, getRelated, products } from '@/lib/products'
 
 export function generateStaticParams() {
@@ -15,102 +27,148 @@ export function generateStaticParams() {
 
 export default async function ProductPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ variant?: string | string[] }>
 }) {
   const { slug } = await params
+  if (slug === 'rope-chain-10k') permanentRedirect('/product/rope-chain-14k')
+  if (slug === 'puffed-mariner-bracelet') permanentRedirect('/product/gucci-puff-bracelet')
   const product = getProduct(slug)
   if (!product) notFound()
+  const subcategory = catalogProductSubcategory(product)
 
+  const isChain = product.type === 'Chains'
+  const isBracelet = product.type === 'Bracelets'
+  const compactLink = usesGoldLinkTemplate(product.collection, product.type)
+  const hasAvailabilityNote = isChain || isBracelet
+  const variants = hasAvailabilityNote
+    ? product.variants?.filter((variant) => !variant.availabilityByInquiry)
+    : product.variants
+  const variantReference = compactLink
+    ? (await searchParams).variant : undefined
+  const initialVariant = (typeof variantReference === 'string'
+    ? variants?.find((variant) => (chainVariantReference(variant) === variantReference || variant.galleryAssetKey === variantReference))
+    : undefined) ?? variants?.[0]
+  const isRing = product.type === 'Rings'
+  const isPendant = product.type === 'Pendants'
+  const isEarring = product.type === 'Earrings'
+  const referenceSpecs = earringReferenceSpecs(product)
+  const karat = product.karat ?? referenceSpecs?.karat
+  const isGoldHoop = product.collection === 'Gold' && product.type === 'Earrings' && product.goldCategory === 'Hoops'
+  const pendantSizes = product.pendantSizes
+  const hasPendantSizes = Boolean(pendantSizes?.length)
+  const isWeddingBand = isRing && product.ringType === 'Wedding Band'
+  const bandPreview = product.weddingBandPreviews?.find((preview) => preview.image === product.image)
+  const initialBand = defaultWeddingBandVariant(product.slug, product.weddingBandSizes)
+  const initialBandPhoto = initialBand && product.weddingBandPreviews?.find((preview) =>
+    preview.color === initialBand.color && preview.widthMm === initialBand.widthMm && preview.sizeUs == null)
   const gallery = product.gallery?.length
     ? product.gallery
-    : [
+    : isBracelet ? [product.image] : [
         product.image,
         `/images/collection-${product.collection.toLowerCase().replace(' ', '-')}.png`,
       ]
   const related = getRelated(product)
+  const price = compactLink ? undefined : catalogPrice(product)
+  const productSpecs = hasAvailabilityNote ? product.specs.filter(({ label }) => label !== 'Availability') : product.specs
+  const specifications = isRing ? ringSpecifications(product) : productSpecs
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="catalog-theme flex min-h-screen flex-col bg-background">
       <SiteHeader />
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-xs tracking-[0.12em] text-muted-foreground uppercase">
-            <Link href="/" className="hover:text-foreground">Home</Link>
-            <ChevronRight className="size-3" />
-            <Link
-              href={`/catalog?collection=${encodeURIComponent(product.collection)}`}
-              className="hover:text-foreground"
-            >
-              {product.collection}
-            </Link>
-            <ChevronRight className="size-3" />
-            <span className="text-foreground">{product.name}</span>
+          <div className={compactLink ? 'flex flex-wrap items-center gap-x-4 gap-y-1' : undefined}>
+          <ProductBackLink href={catalogScopeHref(product.collection, product.type)} inline={compactLink} />
+          {compactLink && <span aria-hidden="true" className="h-4 w-px bg-border" />}
+          <nav aria-label="Catalog breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
+            <CatalogBreadcrumbItem root label="Full Showroom" href="/catalog" />
+            <CatalogBreadcrumbItem label={product.collection} href={catalogScopeHref(product.collection)} />
+            <CatalogBreadcrumbItem label={product.type} href={catalogScopeHref(product.collection, product.type)} />
+            {subcategory && (
+              <CatalogBreadcrumbItem label={subcategory} href={catalogScopeHref(product.collection, product.type, subcategory)} />
+            )}
+            <CatalogBreadcrumbItem label={product.name} current />
           </nav>
+          </div>
 
-          <div className="mt-8 grid gap-12 lg:grid-cols-2 lg:gap-16">
-            <ProductGallery images={gallery} name={product.name} />
+          <ProductVariantProvider key={`${product.slug}:${initialVariant ? chainVariantReference(initialVariant) : ''}`} initialVariant={initialVariant} sizes={product.sizes} sizeGuide={product.sizeGuide} initialPendantSize={pendantSizes?.[0]} lengths={product.lengths} baseKarat={product.karat} autoSelectLength={compactLink && isBracelet}>
+          <div className={compactLink ? 'mt-5 grid gap-7 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start lg:gap-9' : 'mt-8 grid gap-12 lg:grid-cols-2 lg:gap-16'}>
+            <ProductGallery images={gallery} captions={product.galleryCaptions} closeups={product.galleryCloseups} name={product.name} isBracelet={isBracelet} stickyLinkGallery={compactLink} uniformLinkGallery={compactLink}
+              linkCaption={compactLink ? [product.name, karat && `${karat} Gold`, subcategory].filter(Boolean).join(' · ') : undefined}
+              showClassicHoopSizes={product.slug === classicHoopsSlug}
+              initialPreview={bandPreview && {
+                image: initialBandPhoto?.image ?? bandPreview.image,
+                caption: initialBand
+                  ? `${initialBand.color} Gold · ${initialBand.widthMm} mm · US ${initialBand.sizeUs}`
+                  : weddingBandPreviewLabel(bandPreview),
+                render: initialBand?.model === 'flat' ? initialBand : undefined,
+                reference: initialBand?.model === 'classic-domed' ? 'Reference photo · ring size not pictured' : undefined,
+              }} />
 
-            <div className="lg:pt-4">
-              <p className="text-xs tracking-luxe text-gold-foreground uppercase">
+            <div className={compactLink ? undefined : "lg:pt-4"}>
+              {compactLink && <p className="mb-3 text-xs tracking-luxe text-gold-foreground uppercase">The Gold Collection</p>}
+              {!compactLink && <p className="text-xs tracking-luxe text-gold-foreground uppercase">
                 {product.collection}
-                {product.karat ? ` · ${product.karat} Gold` : ''}
-              </p>
-              <h1 className="mt-4 font-serif text-4xl leading-tight text-foreground lg:text-5xl">
+                {karat ? ` · ${karat} Gold` : ''}
+              </p>}
+              <h1 className={`font-serif text-4xl leading-tight text-foreground lg:text-5xl ${compactLink ? '' : 'mt-4'}`}>
                 {product.name}
               </h1>
-              {product.sku && (
+              {!compactLink && product.sku && (
                 <p className="mt-3 text-xs tracking-[0.14em] text-muted-foreground uppercase">
                   SKU {product.sku}
                 </p>
               )}
+              {price && <p className="mt-3 text-sm text-foreground">{price.label}</p>}
 
-              <p className="mt-7 max-w-md text-[15px] leading-relaxed text-muted-foreground">
+              <p className={`max-w-md text-[15px] leading-relaxed text-muted-foreground ${compactLink ? 'mt-4' : 'mt-7'}`}>
                 {product.description}
               </p>
 
               {/* Key facts */}
-              <div className="mt-8 grid grid-cols-3 border-y border-border/70 divide-x divide-border/70">
-                <Fact label="Karat" value={product.karat ?? '—'} />
-                <Fact label="Type" value={product.type} />
-                <Fact label="Weight" value={product.weight} />
-              </div>
+              {!compactLink && <div className="mt-8 grid grid-cols-3 border-y border-border/70 divide-x divide-border/70">
+                <Fact label={karat ? "Karat" : "Collection"} value={karat ?? product.collection} />
+                <Fact label={hasPendantSizes ? 'Pendant height' : isRing ? 'US ring size' : 'Type'}
+                  value={hasPendantSizes ? <PendantSizeValue field="height" /> : isRing ? ringSizeLabel(product) : product.type} />
+                <Fact label={isGoldHoop ? 'Weight per pair' : 'Weight'} value={isWeddingBand
+                  ? <WeddingBandWeight fallback={product.weight} />
+                  : hasPendantSizes ? <PendantSizeValue field="weight" />
+                  : isGoldHoop && referenceSpecs ? <HoopPairWeight baseGrams={referenceSpecs.weightGrams} />
+                  : product.weight === 'By inquiry' && referenceSpecs ? `${referenceSpecs.weightGrams.toFixed(1)} g` : product.weight} />
+              </div>}
 
-              {((product.lengths && product.lengths.length > 0) ||
-                (product.variants && product.variants.length > 0)) && (
-                <VariantPicker lengths={product.lengths} variants={product.variants} />
+              {hasPendantSizes && pendantSizes && <PendantSizeOptions sizes={pendantSizes} />}
+              {isGoldHoop && <HoopSizeOptions hasReferenceWeight={Boolean(referenceSpecs)} />}
+
+              {(compactLink || product.sizeGuide || (product.sizes && product.sizes.length > 0) || (product.lengths && product.lengths.length > 0) ||
+                (variants && variants.length > 0)) && (
+                <VariantPicker sizes={product.sizes} lengths={product.lengths} variants={variants} compactLink={compactLink} showColorName={compactLink} picturedColor={compactLink ? product.picturedGoldColor : undefined} karat={product.karat} />
               )}
 
-              {/* Specs */}
-              <div className="mt-8">
-                <h2 className="text-xs tracking-luxe text-muted-foreground uppercase">
-                  Specifications
-                </h2>
-                <dl className="mt-4 divide-y divide-border/60">
-                  {product.specs.map((s) => (
-                    <div
-                      key={s.label}
-                      className="flex items-center justify-between py-3 text-sm"
-                    >
-                      <dt className="text-muted-foreground">{s.label}</dt>
-                      <dd className="text-foreground">{s.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
+              {compactLink && isBracelet && product.weight && product.weight !== 'By inquiry' && (
+                <p className="mt-3 text-sm text-muted-foreground">Weight <span className="text-foreground">{product.weight}</span></p>
+              )}
 
-              <div className="mt-10">
-                <InquiryDialog product={product} />
-                <p className="mt-4 text-center text-xs tracking-[0.1em] text-muted-foreground uppercase">
-                  Wholesale pricing available to verified trade accounts
+              {isBracelet && !compactLink && (
+                <p className="mt-3 text-[11px] leading-relaxed text-gold-foreground">
+                  Displayed specifications are for reference. Availability is subject to confirmation.
                 </p>
-              </div>
+              )}
+
+              {isWeddingBand ? (
+                <WeddingBandOptions product={product} initialBand={initialBand} specifications={specifications} karat={karat} />
+              ) : <ProductSpecifications product={product} rows={specifications} karat={karat} isGoldHoop={isGoldHoop}
+                showSections={!compactLink} />}
             </div>
           </div>
 
+          </ProductVariantProvider>
+
           {/* Related */}
-          <section className="mt-24 border-t border-border/70 pt-16 lg:mt-32">
+          <section className={compactLink ? 'mt-16 border-t border-border/70 pt-10 lg:mt-20' : 'mt-24 border-t border-border/70 pt-16 lg:mt-32'}>
             <h2 className="mb-10 font-serif text-3xl text-foreground lg:text-4xl">
               You may also consider
             </h2>
@@ -127,7 +185,7 @@ export default async function ProductPage({
   )
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="px-4 py-4 text-center first:pl-0 last:pr-0">
       <div className="text-[11px] tracking-[0.12em] text-muted-foreground uppercase">

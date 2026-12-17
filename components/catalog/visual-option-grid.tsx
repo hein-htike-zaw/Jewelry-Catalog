@@ -13,12 +13,14 @@ export function VisualOptionGrid<T extends string>({
   selected,
   onToggle,
   renderIcon,
+  photoTiles = false,
   initialCount = 8,
 }: {
   options: T[]
   selected: T[]
   onToggle: (value: T) => void
   renderIcon: (value: T) => ReactNode
+  photoTiles?: boolean
   initialCount?: number
 }) {
   const [expanded, setExpanded] = useState(false)
@@ -37,13 +39,14 @@ export function VisualOptionGrid<T extends string>({
               onClick={() => onToggle(option)}
               aria-pressed={isSelected}
               className={[
-                'flex flex-col items-center gap-1.5 border px-1 py-2.5 text-center transition-colors',
+                'flex flex-col items-center gap-1.5 border px-1 text-center transition-colors',
+                photoTiles ? 'pt-1 pb-2.5' : 'py-2.5',
                 isSelected
                   ? 'border-gold bg-gold/5'
                   : 'border-border/70 hover:border-foreground/40',
               ].join(' ')}
             >
-              <span className={isSelected ? 'text-gold-foreground' : 'text-foreground/50'}>
+              <span className={photoTiles ? 'block w-full' : isSelected ? 'text-gold-foreground' : 'text-foreground/50'}>
                 {renderIcon(option)}
               </span>
               <span

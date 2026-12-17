@@ -1,0 +1,9 @@
+{
+  "mode": "built-in imagegen",
+  "savedImage": "public/images/products/rope-solid-regular-yellow-3mm-20in-guide.webp",
+  "references": [
+    "public/images/products/figaro-solid-4mm-20in-guide.webp",
+    "public/images/products/gold-rope-chain-10k-catalog.webp"
+  ],
+  "prompt": "Use case: precise-object-edit. Create one photorealistic wholesale jewelry size-guide image, portrait 4:5, 1200x1500. Image 1 is the exact display/framing/drape reference: keep its matte charcoal-black tall necklace bust, camera angle, ivory background, soft light, framing, and scale unchanged. Image 2 is ONLY the chain-pattern reference, not framing. Replace the Figaro necklace in image 1 with ONE solid regular yellow 14K gold ROPE chain, 3 mm outside width, 20 inches length. Rope is a continuously twisting interlocking spiral with rounded polished links like image 2; no elongated Figaro links. Keep the exact 20-inch U-shaped necklace centerline and lowest point from image 1; requested 3mm width is three quarters of reference's 4mm width. Necklace wraps around neck with ends hidden behind bust. Accurate visible rope spiral link detail with polished yellow gold; regular cut, no pineapple facets, no gems. Exactly one necklace, no layered assortment, no text or numbers or rulers or logos. This is an approximate visual fit guide, not calibrated photography."
+}

@@ -1,0 +1,507 @@
+{
+  "mode": "built-in imagegen",
+  "note": "Approximate generated fit guides, not calibrated measurements. Five existing 4 mm solid guides are reused; see figaro-length-guide.md for those prompts.",
+  "images": [
+    {
+      "id": "figaro-solid-2mm-16in-guide",
+      "construction": "solid",
+      "widthMm": 2,
+      "lengthInches": 16,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-2mm-16in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 2mm, 16 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-2mm-18in-guide",
+      "construction": "solid",
+      "widthMm": 2,
+      "lengthInches": 18,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-2mm-18in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 2mm, 18 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-2mm-20in-guide",
+      "construction": "solid",
+      "widthMm": 2,
+      "lengthInches": 20,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-2mm-20in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 2mm, 20 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-2mm-22in-guide",
+      "construction": "solid",
+      "widthMm": 2,
+      "lengthInches": 22,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-2mm-22in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 2mm, 22 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-2mm-24in-guide",
+      "construction": "solid",
+      "widthMm": 2,
+      "lengthInches": 24,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-2mm-24in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 2mm, 24 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-2mm-26in-guide",
+      "construction": "solid",
+      "widthMm": 2,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-2mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 2mm, 26 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-3mm-16in-guide",
+      "construction": "solid",
+      "widthMm": 3,
+      "lengthInches": 16,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-3mm-16in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 3mm, 16 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-3mm-18in-guide",
+      "construction": "solid",
+      "widthMm": 3,
+      "lengthInches": 18,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-3mm-18in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 3mm, 18 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-3mm-20in-guide",
+      "construction": "solid",
+      "widthMm": 3,
+      "lengthInches": 20,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-3mm-20in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 3mm, 20 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-3mm-22in-guide",
+      "construction": "solid",
+      "widthMm": 3,
+      "lengthInches": 22,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-3mm-22in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 3mm, 22 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-3mm-24in-guide",
+      "construction": "solid",
+      "widthMm": 3,
+      "lengthInches": 24,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-3mm-24in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 3mm, 24 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-3mm-26in-guide",
+      "construction": "solid",
+      "widthMm": 3,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-3mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 3mm, 26 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-4mm-26in-guide",
+      "construction": "solid",
+      "widthMm": 4,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-4mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 4mm, 26 inches. Exactly ONE necklace, never a layered assortment. Keep exactly the same 4 mm outer link width as reference. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-5mm-16in-guide",
+      "construction": "solid",
+      "widthMm": 5,
+      "lengthInches": 16,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-5mm-16in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 5mm, 16 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-5mm-18in-guide",
+      "construction": "solid",
+      "widthMm": 5,
+      "lengthInches": 18,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-5mm-18in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 5mm, 18 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-5mm-20in-guide",
+      "construction": "solid",
+      "widthMm": 5,
+      "lengthInches": 20,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-5mm-20in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 5mm, 20 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-5mm-22in-guide",
+      "construction": "solid",
+      "widthMm": 5,
+      "lengthInches": 22,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-5mm-22in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 5mm, 22 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-5mm-24in-guide",
+      "construction": "solid",
+      "widthMm": 5,
+      "lengthInches": 24,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-5mm-24in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 5mm, 24 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-5mm-26in-guide",
+      "construction": "solid",
+      "widthMm": 5,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-5mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 5mm, 26 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-6mm-16in-guide",
+      "construction": "solid",
+      "widthMm": 6,
+      "lengthInches": 16,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-6mm-16in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 6mm, 16 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-6mm-18in-guide",
+      "construction": "solid",
+      "widthMm": 6,
+      "lengthInches": 18,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-6mm-18in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 6mm, 18 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-6mm-20in-guide",
+      "construction": "solid",
+      "widthMm": 6,
+      "lengthInches": 20,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-6mm-20in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 6mm, 20 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-6mm-22in-guide",
+      "construction": "solid",
+      "widthMm": 6,
+      "lengthInches": 22,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-6mm-22in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 6mm, 22 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-6mm-24in-guide",
+      "construction": "solid",
+      "widthMm": 6,
+      "lengthInches": 24,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-6mm-24in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 6mm, 24 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-solid-6mm-26in-guide",
+      "construction": "solid",
+      "widthMm": 6,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-solid-6mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: SOLID Figaro, 6mm, 26 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Solid construction: smooth flattened high-polish solid gold links, no hollow cutaways."
+    },
+    {
+      "id": "figaro-hollow-2mm-16in-guide",
+      "construction": "hollow",
+      "widthMm": 2,
+      "lengthInches": 16,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-2mm-16in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 2mm, 16 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-2mm-18in-guide",
+      "construction": "hollow",
+      "widthMm": 2,
+      "lengthInches": 18,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-2mm-18in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 2mm, 18 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-2mm-20in-guide",
+      "construction": "hollow",
+      "widthMm": 2,
+      "lengthInches": 20,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-2mm-20in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 2mm, 20 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-2mm-22in-guide",
+      "construction": "hollow",
+      "widthMm": 2,
+      "lengthInches": 22,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-2mm-22in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 2mm, 22 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-2mm-24in-guide",
+      "construction": "hollow",
+      "widthMm": 2,
+      "lengthInches": 24,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-2mm-24in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 2mm, 24 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-2mm-26in-guide",
+      "construction": "hollow",
+      "widthMm": 2,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-2mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 2mm, 26 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 2mm, so the outside width should be about 0.5 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-3mm-16in-guide",
+      "construction": "hollow",
+      "widthMm": 3,
+      "lengthInches": 16,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-3mm-16in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 3mm, 16 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-3mm-18in-guide",
+      "construction": "hollow",
+      "widthMm": 3,
+      "lengthInches": 18,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-3mm-18in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 3mm, 18 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-3mm-20in-guide",
+      "construction": "hollow",
+      "widthMm": 3,
+      "lengthInches": 20,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-3mm-20in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 3mm, 20 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-3mm-22in-guide",
+      "construction": "hollow",
+      "widthMm": 3,
+      "lengthInches": 22,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-3mm-22in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 3mm, 22 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-3mm-24in-guide",
+      "construction": "hollow",
+      "widthMm": 3,
+      "lengthInches": 24,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-3mm-24in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 3mm, 24 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-3mm-26in-guide",
+      "construction": "hollow",
+      "widthMm": 3,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-3mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 3mm, 26 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 3mm, so the outside width should be about 0.75 times the original. Make visibly finer, narrower links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-4mm-16in-guide",
+      "construction": "hollow",
+      "widthMm": 4,
+      "lengthInches": 16,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-4mm-16in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 4mm, 16 inches. Exactly ONE necklace, never a layered assortment. Keep exactly the same 4 mm outer link width as reference. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-4mm-18in-guide",
+      "construction": "hollow",
+      "widthMm": 4,
+      "lengthInches": 18,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-4mm-18in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 4mm, 18 inches. Exactly ONE necklace, never a layered assortment. Keep exactly the same 4 mm outer link width as reference. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-4mm-20in-guide",
+      "construction": "hollow",
+      "widthMm": 4,
+      "lengthInches": 20,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-4mm-20in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 4mm, 20 inches. Exactly ONE necklace, never a layered assortment. Keep exactly the same 4 mm outer link width as reference. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-4mm-22in-guide",
+      "construction": "hollow",
+      "widthMm": 4,
+      "lengthInches": 22,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-4mm-22in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 4mm, 22 inches. Exactly ONE necklace, never a layered assortment. Keep exactly the same 4 mm outer link width as reference. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-4mm-24in-guide",
+      "construction": "hollow",
+      "widthMm": 4,
+      "lengthInches": 24,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-4mm-24in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 4mm, 24 inches. Exactly ONE necklace, never a layered assortment. Keep exactly the same 4 mm outer link width as reference. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-4mm-26in-guide",
+      "construction": "hollow",
+      "widthMm": 4,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-4mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 4mm, 26 inches. Exactly ONE necklace, never a layered assortment. Keep exactly the same 4 mm outer link width as reference. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-5mm-16in-guide",
+      "construction": "hollow",
+      "widthMm": 5,
+      "lengthInches": 16,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-5mm-16in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 5mm, 16 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-5mm-18in-guide",
+      "construction": "hollow",
+      "widthMm": 5,
+      "lengthInches": 18,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-5mm-18in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 5mm, 18 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-5mm-20in-guide",
+      "construction": "hollow",
+      "widthMm": 5,
+      "lengthInches": 20,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-5mm-20in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 5mm, 20 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-5mm-22in-guide",
+      "construction": "hollow",
+      "widthMm": 5,
+      "lengthInches": 22,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-5mm-22in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 5mm, 22 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-5mm-24in-guide",
+      "construction": "hollow",
+      "widthMm": 5,
+      "lengthInches": 24,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-5mm-24in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 5mm, 24 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-5mm-26in-guide",
+      "construction": "hollow",
+      "widthMm": 5,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-5mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 5mm, 26 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 5mm, so the outside width should be about 1.25 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-6mm-16in-guide",
+      "construction": "hollow",
+      "widthMm": 6,
+      "lengthInches": 16,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-6mm-16in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 6mm, 16 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-6mm-18in-guide",
+      "construction": "hollow",
+      "widthMm": 6,
+      "lengthInches": 18,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-6mm-18in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 6mm, 18 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-6mm-20in-guide",
+      "construction": "hollow",
+      "widthMm": 6,
+      "lengthInches": 20,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-6mm-20in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 6mm, 20 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-6mm-22in-guide",
+      "construction": "hollow",
+      "widthMm": 6,
+      "lengthInches": 22,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-6mm-22in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 6mm, 22 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-6mm-24in-guide",
+      "construction": "hollow",
+      "widthMm": 6,
+      "lengthInches": 24,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-6mm-24in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 6mm, 24 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Keep the EXACT same necklace length, U-curve position and drape as reference. Do not move the lowest point higher or lower. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-6mm-26in-guide",
+      "construction": "hollow",
+      "widthMm": 6,
+      "lengthInches": 26,
+      "overview": false,
+      "savedImage": "public/images/products/figaro-hollow-6mm-26in-guide.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Selected combination: HOLLOW Figaro, 6mm, 26 inches. Exactly ONE necklace, never a layered assortment. Change ONLY the chain link width relative to the reference's 4mm: requested 6mm, so the outside width should be about 1.5 times the original. Make visibly heavier, broader links. Scale the Figaro link dimensions proportionally, but preserve the necklace's drape length and the display bust scale. Reference is 24 inches. EXTEND necklace to 26 inches, with its lowest U point visibly lower, near 81% of full image height, leaving the bust fixed and the chain fully visible. Hollow construction: use lightly rounded tubular gold link shoulders, keeping the correct outer width. Do not show a cutaway, hole in metal, broken link or internal cavity."
+    },
+    {
+      "id": "figaro-hollow-neck-assortment",
+      "overview": true,
+      "savedImage": "public/images/products/figaro-hollow-neck-assortment.webp",
+      "prompt": "Use case: precise-object-edit. Product size guide photograph, portrait 4:5. Preserve the exact reference matte charcoal necklace display bust, neck, shoulders, camera angle, framing, lighting, ivory background and scale. Never resize or move the bust. Preserve the yellow gold color and precise Figaro 3+1 pattern: THREE short flattened curb links followed by ONE long oval link, repeating. One continuous necklace wraps around the neck with both ends hidden behind it. No loose ends, floating tips, gemstones, text, numbers, logo, rulers, watermarks or props. This is an approximate visual guide, not calibrated measuring photography. Reference has FIVE solid Figaro chains of graduating widths. Retain exactly FIVE nested front U curves and the same widths and drape positions. Change the chain link construction to hollow tubular yellow gold links with softly rounded shoulders, same outer dimensions, intact chain with no cutaway. Do not remove or add necklaces. Five widths from fine 2mm at the top to 6mm at bottom. Keep bottom blank for website labels."
+    }
+  ]
+}
