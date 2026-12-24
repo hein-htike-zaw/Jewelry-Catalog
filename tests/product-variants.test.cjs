@@ -410,3 +410,17 @@ test('catalog scope changes retain supported combinations and discard incompatib
   assert.deepEqual(compatibleCatalogSelections(rows, { karat: ['10K', '14K'] }, keys),
     { karat: ['10K', '14K'] });
 });
+
+test('Plain Cross is the only pendant with named size variants and defaults to Medium', () => {
+  const cross = product('gold-pendant-plain-cross');
+  const configurable = products.filter(item => item.type === 'Pendants' &&
+    (item.pendantSizes?.filter(size => size.id && size.label).length ?? 0) > 1);
+  assert.deepEqual(configurable.map(({ slug }) => slug), [cross.slug]);
+  assert.deepEqual(cross.pendantSizes.map(({ label }) => label), ['Small', 'Medium', 'Large']);
+  assert.equal(cross.pendantSizes.find(({ id }) => id === cross.defaultPendantSizeId).label, 'Medium');
+  for (const size of cross.pendantSizes) {
+    assert.ok(size.mockMeasurements);
+    assert.ok(fs.existsSync(path.join('public', size.referenceImage)));
+    assert.equal(size.referenceScale, size.heightMm / cross.pendantSizes.at(-1).heightMm);
+  }
+});

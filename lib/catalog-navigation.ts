@@ -1,4 +1,3 @@
-import { usesGoldLinkTemplate } from './gold-link-catalog'
 import { products, goldSubcategoriesByType, labDiamondBraceletCategories, ringTypes, subcategoriesByType, type Collection, type Product, type ProductType } from './products'
 
 export function catalogScopeHref(collection: Collection | 'All', type?: ProductType, subcategory?: string) {
@@ -11,25 +10,26 @@ export function catalogScopeHref(collection: Collection | 'All', type?: ProductT
 }
 
 export function catalogSubcategories(collection: Collection | 'All', type: ProductType | null) {
-  if (!type || (collection === 'Diamond' && type === 'Chains')) return undefined
-  if (collection === 'Lab Diamond' && type === 'Rings') return ringTypes
-  if (collection === 'Lab Diamond' && type === 'Bracelets') return labDiamondBraceletCategories
-  if ((collection === 'Lab Diamond' || collection === 'Diamond') && type === 'Earrings') return undefined
-  if (usesGoldLinkTemplate(collection, type) || (collection === 'Gold' && type === 'Rings')) {
-    const populated = new Set(products.flatMap((product) => {
-      const category = product.goldCategory ?? product.subcategory
-      return product.collection === collection && product.type === type && category ? [category] : []
-    }))
-    return [...new Set([...(goldSubcategoriesByType[type] ?? []), ...populated])].filter((category) => populated.has(category))
-  }
-  return (collection === 'Gold' ? goldSubcategoriesByType[type] : undefined) ?? subcategoriesByType[type]
+  if (!type || collection === 'All') return undefined
+  const preferred = collection === 'Lab Diamond' && type === 'Rings' ? ringTypes
+    : collection === 'Lab Diamond' && type === 'Bracelets' ? labDiamondBraceletCategories
+    : collection === 'Gold' ? goldSubcategoriesByType[type] : subcategoriesByType[type]
+  const populated = new Set(products.flatMap((product) => {
+    const category = productCategory(product)
+    return product.collection === collection && product.type === type && category ? [category] : []
+  }))
+  const categories = preferred?.filter((category) => populated.has(category)) ?? [...populated]
+  return categories.length ? categories : undefined
+}
+
+export function productCategory(product: Product) {
+  const { collection, type } = product
+  return collection === 'Lab Diamond' && type === 'Rings'
+    ? product.ringType
+    : collection === 'Gold' ? product.goldCategory ?? product.subcategory : product.subcategory
 }
 
 export function catalogProductSubcategory(product: Product) {
-  const { collection, type } = product
-  const category = collection === 'Lab Diamond' && type === 'Rings'
-    ? product.ringType
-    : collection === 'Gold' ? product.goldCategory ?? product.subcategory : product.subcategory
-
-  return category && catalogSubcategories(collection, type)?.includes(category) ? category : undefined
+  const category = productCategory(product)
+  return category && catalogSubcategories(product.collection, product.type)?.some((value) => value === category) ? category : undefined
 }

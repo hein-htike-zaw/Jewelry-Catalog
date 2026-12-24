@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { CatalogBreadcrumbItem } from './catalog-breadcrumb-item'
-import { catalogScopeHref, catalogSubcategories } from '@/lib/catalog-navigation'
+import { catalogScopeHref, catalogSubcategories, productCategory } from '@/lib/catalog-navigation'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown, Layers, LayoutGrid, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
@@ -11,7 +11,6 @@ import {
   collections,
   productTypes,
   settingTypes,
-  bandStyles,
   diamondShapes,
   type Collection,
 
@@ -19,9 +18,7 @@ import {
   type ProductType,
   type Product,
   type ProductVariant,
-  type DesignStyle,
   type SettingType,
-  type BandStyle,
   type DiamondShape,
 
   type EarringStyle,
@@ -38,7 +35,7 @@ import { compatibleCatalogSelections, matchesCatalogAttributes, type CatalogAttr
 import { catalogPrice } from '@/lib/catalog-price'
 import { VisualOptionGrid } from '@/components/catalog/visual-option-grid'
 import { DesignStyleIcon } from '@/components/catalog/design-style-icons'
-import { DiamondShapePhoto, RingDesignPhoto, RingSettingPhoto } from '@/components/catalog/filter-photo'
+import { DiamondShapePhoto, RingSettingPhoto } from '@/components/catalog/filter-photo'
 import { DiamondShapeIcon } from '@/components/catalog/diamond-shape-icons'
 import { EarringStyleIcon } from '@/components/catalog/earring-style-icons'
 
@@ -145,7 +142,6 @@ const catalogAttributeGroups: CatalogAttributeGroup[] = [
   { key: 'finish', title: 'Finish', format: (value) => value === 'Diamond-Cut' ? 'Diamond Cut' : value },
   { key: 'material', title: 'Stone material' },
   { key: 'stone', title: 'Stone' },
-  { key: 'design', title: 'Design style', photoTiles: true, visual: (value) => <RingDesignPhoto style={value as DesignStyle} /> },
   { key: 'earringStyle', title: 'Earring style', visual: (value) => <EarringStyleIcon style={value as EarringStyle} className="size-8" /> },
   { key: 'earringDesign', title: 'Design style', visual: (value) => <DesignStyleIcon style={value as EarringDesignStyle} className="size-8" /> },
   { key: 'shape', title: 'Stone shape', photoTiles: true, visual: (value) =>
@@ -168,12 +164,16 @@ const catalogRangeGroups: {
 
 function catalogConfigurations(product: Product): { attributes: CatalogAttributes; variant?: ProductVariant }[] {
   const isGoldRing = product.collection === 'Gold' && product.type === 'Rings'
+  const isGoldPendant = product.collection === 'Gold' && product.type === 'Pendants'
+  const construction = isGoldPendant
+    ? product.specs.find(({ label }) => label.toLowerCase() === 'construction')?.value.trim().toLowerCase()
+    : undefined
   const attributes = {
     karat: product.karat,
-    material: isGoldRing ? goldRingMaterialCategory(product) : undefined,
+    material: isGoldRing || isGoldPendant ? goldRingMaterialCategory(product) : undefined,
+    construction: construction === 'solid' ? 'Solid' : construction === 'hollow' ? 'Hollow' : undefined,
     stone: product.collection === 'Gold' && product.type === 'Earrings'
       ? product.specs.find(({ label }) => label === 'Stone')?.value : undefined,
-    design: product.designStyle,
     earringStyle: product.earringStyle,
     earringDesign: product.earringDesignStyle,
     shape: product.earringDiamondShape ?? product.diamondShape,
@@ -201,6 +201,20 @@ const goldRingHeadings: Record<string, string> = {
   'Trio Sets': 'Gold Trio Sets',
 }
 
+const goldPendantHeadings: Record<string, string> = {
+  Crosses: 'Gold Cross Pendants',
+  Saints: 'Gold Saint Medals',
+  'Jesus Faces': 'Gold Jesus Face Pendants',
+  'Virgin Mary': 'Gold Virgin Mary Pendants',
+  Angels: 'Gold Angel Pendants',
+  'Religious Medals': 'Gold Religious Medals',
+  'Initials & Names': 'Gold Initial & Name Pendants',
+  Zodiac: 'Gold Zodiac Pendants',
+  Hearts: 'Gold Heart Pendants',
+  Animals: 'Gold Animal Pendants',
+  'Symbols & Charms': 'Gold Symbols & Charms',
+}
+
 type CatalogReturn = { values: unknown[]; scrollY: number }
 
 function catalogSelection<T>(value: T, restore: (value: T) => void) {
@@ -221,10 +235,10 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
   const [filterType, setFilterType] = useState<ProductType | null>(null)
   const [attributes, setAttributes] = useState<CatalogSelections>({})
   const [ranges, setRanges] = useState<Record<string, CatalogRange | null>>({})
-  const [goldCategoryStyle, setGoldCategoryStyle] = useState('All')
-  const [bandStyle, setBandStyle] = useState<BandStyle | null>(null)
+  const [categoryStyle, setCategoryStyle] = useState('All')
   const [query, setQuery] = useState('')
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const filterButton = useRef<HTMLButtonElement>(null)
   const [page, setPage] = useState(1)
 
   // The subcategory chip row only makes sense once browsing is narrowed to
@@ -238,14 +252,12 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     showroomCollectionChoices.push({ name: 'Diamond', image: diamondChainsCategoryImage, count: 0 })
   }
   const isGoldRings = isGold && activeType === 'Rings'
+  const isGoldPendants = isGold && activeType === 'Pendants'
   const isGoldChains = isGold && activeType === 'Chains'
   const isGoldLinks = usesGoldLinkTemplate(collection, activeType)
-  const isGoldEarrings = isGold && activeType === 'Earrings'
-  const hasGoldCategoryStyles = collection === 'Gold' && (activeType === 'Rings' || activeType === 'Pendants' || activeType === 'Earrings')
-  const isLabDiamondRings = collection === 'Lab Diamond' && activeType === 'Rings'
   const subcategoryOptions = catalogSubcategories(collection, activeType)
+  const hasTextCategories = Boolean(subcategoryOptions && !isGoldLinks)
   const subcategory = selectedCategory && subcategoryOptions?.includes(selectedCategory) ? selectedCategory : 'All'
-  const ringType = isLabDiamondRings ? subcategory : 'All'
   const hasSelectedCategory = subcategory !== 'All'
   const showGoldCategories = isGold && types.length === 0
   const isFullShowroom = collection === 'All' && types.length === 0
@@ -255,7 +267,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
   const photoCategories = collection === 'All' ? [] : (subcategoryOptions ?? []).flatMap((name) => {
     const product = products.find((item) =>
       item.type === activeType && item.collection === collection &&
-      (isLabDiamondRings ? item.ringType : isGold ? item.goldCategory ?? item.subcategory : item.subcategory) === name,
+      productCategory(item) === name,
     )
     const image = isGoldChains ? goldChainCategoryImages[name] ?? product?.image : product?.image
     return product || name === subcategory ? [{ name, image }] : []
@@ -267,18 +279,26 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
       return image ? [{ type, image }] : []
     })
     : []
-  const configuredCategoryStyles = hasGoldCategoryStyles ? goldStylesByCategory[subcategory] : undefined
-  const stockedStyles = hasGoldCategoryStyles && hasSelectedCategory
-    ? [...new Set(products.flatMap((product) => product.collection === 'Gold' && product.type === activeType &&
-      (product.goldCategory ?? product.subcategory) === subcategory ? (isGoldRings ? ringStyleTags(product) : product.style ? [product.style] : []) : []))]
+  const styleProducts = hasTextCategories && hasSelectedCategory
+    ? products.filter((product) => product.collection === collection && product.type === activeType && productCategory(product) === subcategory)
     : []
-  const goldCategoryStyles = [...new Set([...(configuredCategoryStyles ?? []), ...stockedStyles.toSorted()])]
-    .filter((style) => stockedStyles.includes(style) && (!isGoldRings || !settingTypes.some((setting) => setting === style)))
-  const activeGoldCategoryStyle = goldCategoryStyles.includes(goldCategoryStyle) ? goldCategoryStyle : 'All'
-  const categoryStyleLabel = activeType === 'Earrings' ? 'Earring style' : activeType === 'Pendants' ? 'Pendant style' : subcategory === 'Wedding Bands' ? 'Band style' : 'Ring style'
+  const styleImages = new Map<string, string>()
+  for (const product of styleProducts) {
+    for (const style of catalogStyleTags(product)) {
+      if (activeType === 'Rings' && subcategory !== 'Wedding Band' && settingTypes.some((setting) => setting === style)) continue
+      if (!styleImages.has(style)) styleImages.set(style, product.image)
+    }
+  }
+  const configuredCategoryStyles = isGold ? goldStylesByCategory[subcategory] ?? [] : []
+  const categoryStyles = [...new Set([...configuredCategoryStyles, ...[...styleImages.keys()].sort()])]
+    .filter((style) => styleImages.has(style))
+  const activeCategoryStyle = categoryStyles.includes(categoryStyle) ? categoryStyle : 'All'
+  const categoryLabel = activeType === 'Timepieces' ? 'Watches' : activeType
+  const categoryStyleLabel = subcategory === 'Wedding Bands' || subcategory === 'Wedding Band'
+    ? 'Band style' : `${categoryLabel?.replace(/s$/, '') ?? 'Product'} style`
   const heading = isGoldRings
     ? goldRingHeadings[subcategory] ?? 'Gold Rings'
-    : isGoldLinks
+    : isGoldPendants ? goldPendantHeadings[subcategory] ?? 'Gold Pendants' : isGoldLinks
       ? (hasSelectedCategory ? `${subcategory} Gold ${activeType}` : `Gold ${activeType}`)
       : hasSelectedCategory
         ? [collection !== 'All' ? collection : null, subcategory, activeType].filter(Boolean).join(' ')
@@ -290,10 +310,9 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
       if (collection !== 'All' && product.collection !== collection) return false
       if (types.length > 0 && !types.includes(product.type)) return false
       if (subcategory === 'All') return true
-      if (isLabDiamondRings) return product.ringType === subcategory
-      return (isGold ? product.goldCategory ?? product.subcategory : product.subcategory) === subcategory
+      return productCategory(product) === subcategory
     })
-  }, [collection, types, subcategory, isLabDiamondRings, isGold])
+  }, [collection, types, subcategory])
 
   const scopeKey = JSON.stringify([collection, activeType, subcategory])
   const [previousScope, setPreviousScope] = useState(scopeKey)
@@ -301,8 +320,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     setPreviousScope(scopeKey)
     setFilterCollection(null)
     setFilterType(null)
-    setGoldCategoryStyle('All')
-    setBandStyle(null)
+    setCategoryStyle('All')
     setPage(1)
   }
   const drawerCollection = collection === 'All' ? filterCollection : null
@@ -317,34 +335,31 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
   const typeOptions = productTypes.filter((type) =>
     routeInventory.some((product) => product.type === type && (!drawerCollection || product.collection === drawerCollection)),
   )
-  const scopeProducts = useMemo(() => filterInventory.filter((product) => {
-    if (activeGoldCategoryStyle !== 'All') {
-      const styles = isGoldRings ? ringStyleTags(product) : [product.style]
-      if (!styles.includes(activeGoldCategoryStyle)) return false
-    }
-    return !isLabDiamondRings || ringType !== 'Wedding Band' || !bandStyle || product.bandStyle === bandStyle
-  }), [filterInventory, activeGoldCategoryStyle, isGoldRings, isLabDiamondRings, ringType, bandStyle])
+  const scopeProducts = useMemo(() => activeCategoryStyle === 'All' ? filterInventory
+    : filterInventory.filter((product) => catalogStyleTags(product).includes(activeCategoryStyle)),
+  [filterInventory, activeCategoryStyle])
 
   const attributeGroups = useMemo(() => {
     const type = activeType ?? drawerType ?? (scopeProducts.every((product) => product.type === scopeProducts[0]?.type) ? scopeProducts[0]?.type : null)
     const metalCollection = collection === 'All' ? drawerCollection : collection
     const goldRings = metalCollection === 'Gold' && type === 'Rings'
+    const goldPendants = metalCollection === 'Gold' && type === 'Pendants'
     const ringShapeAndSetting = !goldRings || subcategory !== 'Fancy'
     const labRings = metalCollection === 'Lab Diamond' && type === 'Rings'
     const diamondEarrings = (metalCollection === 'Diamond' || metalCollection === 'Lab Diamond') && type === 'Earrings'
     return catalogAttributeGroups.filter(({ key }) => {
       if (showGoldCategories || isFullShowroom) return key === 'karat' || key === 'color'
-      if (key === 'construction') return type === 'Chains' || type === 'Bracelets'
+      if (key === 'construction') return goldPendants || type === 'Chains' || type === 'Bracelets'
       if (key === 'finish') return type === 'Chains'
+      if (key === 'setting' && labRings && subcategory === 'Wedding Band') return false
       if (key === 'shape' || key === 'setting') return (type === 'Rings' || type === 'Earrings') && ringShapeAndSetting
-      if (key === 'material') return goldRings
+      if (key === 'material') return goldRings || goldPendants
       if (key === 'stone') return metalCollection === 'Gold' && type === 'Earrings'
-      if (key === 'design') return labRings && ringType === 'Engagement'
       if (key === 'earringStyle' || key === 'earringDesign') return diamondEarrings
       if (key === 'diamondColor' || key === 'clarity') return labRings || diamondEarrings
       return true
     })
-  }, [activeType, drawerType, scopeProducts, collection, drawerCollection, showGoldCategories, isFullShowroom, subcategory, ringType])
+  }, [activeType, drawerType, scopeProducts, collection, drawerCollection, showGoldCategories, isFullShowroom, subcategory])
   const configurations = useMemo(() => new Map(scopeProducts.map((product) => [product.slug, catalogConfigurations(product)])), [scopeProducts])
   const rows = useMemo(() => [...configurations.values()].flat(), [configurations])
   const availableGroups = attributeGroups.map((group) => ({
@@ -390,6 +405,11 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     return () => { root.style.overflow = previousOverflow }
   }, [drawerOpen, showFilterDrawer])
 
+  const closeFilters = () => {
+    setDrawerOpen(false)
+    filterButton.current?.focus()
+  }
+
   useEffect(() => {
     setAttributes((current) => {
       const next = compatibleCatalogSelections(rows.map(({ attributes }) => attributes), current, attributeGroups.map(({ key }) => key))
@@ -418,8 +438,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     catalogSelection(filterType, setFilterType),
     catalogSelection(attributes, setAttributes),
     catalogSelection(ranges, setRanges),
-    catalogSelection(goldCategoryStyle, setGoldCategoryStyle),
-    catalogSelection(bandStyle, setBandStyle),
+    catalogSelection(categoryStyle, setCategoryStyle),
     catalogSelection(query, setQuery),
     catalogSelection(page, setPage),
   ]
@@ -458,7 +477,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     currentPage * PAGE_SIZE,
   )
 
-  const navigateCategory = (nextCollection: Collection | 'All', nextTypes: ProductType[], nextCategory = 'All') => {
+  const navigateCategory = (nextCollection: Collection | 'All', nextTypes: ProductType[], nextCategory = 'All', revealHeading = nextCollection === 'Gold') => {
     const params = new URLSearchParams(searchParams.toString())
     params.delete('collection')
     params.delete('type')
@@ -474,15 +493,14 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     } else if (diamondChains) {
       router.push(queryString ? `/catalog?${queryString}` : '/catalog')
     } else if (queryString !== searchParams.toString()) {
-      if (nextCollection === 'Gold') shouldRevealHeading.current = true
+      shouldRevealHeading.current = revealHeading
       window.history.pushState(null, '', queryString ? `?${queryString}` : '/catalog')
     }
   }
 
   const changeSubcategory = (value: string) => {
     if (value === subcategory) return
-    shouldRevealHeading.current = true
-    navigateCategory(collection, types, value)
+    navigateCategory(collection, types, value, !hasTextCategories)
   }
 
   const collectionCrumb = collection !== 'All' && (
@@ -561,15 +579,15 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
           {typeCrumb}
           {hasSelectedCategory && <CatalogBreadcrumbItem label={subcategory} current />}
         </nav>
-        <div className={`relative flex flex-col items-center text-center ${hasSelectedCategory && !isGoldRings ? 'mt-0' : 'mt-2'}`}>
+        <div className={`relative flex flex-col items-center text-center ${hasSelectedCategory && !hasTextCategories ? 'mt-0' : 'mt-2'}`}>
           <div className="w-full px-1 pt-1 xl:px-60">
             <p className={`mb-2 text-xs tracking-luxe uppercase ${collection === 'All' ? 'text-gold-foreground' : collectionHeadingStyle[collection].accent}`}>
               {collection === 'All' ? 'Wholesale Catalog' : collectionHeadingStyle[collection].eyebrow}
             </p>
-            <h1 ref={headingRef} tabIndex={-1} className={`font-serif text-foreground outline-none ${isGoldRings ? 'text-3xl leading-tight sm:text-4xl lg:text-5xl' : hasSelectedCategory ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-5xl'}`}>
+            <h1 ref={headingRef} tabIndex={-1} className={`font-serif text-foreground outline-none ${hasTextCategories ? 'text-3xl leading-tight sm:text-4xl lg:text-5xl' : hasSelectedCategory ? 'text-3xl lg:text-4xl' : 'text-4xl lg:text-5xl'}`}>
               {heading}
             </h1>
-            {isGold && !isGoldRings && (
+            {isGold && !hasTextCategories && (
               <p className="mt-2 text-sm text-muted-foreground">
                 {showGoldCategories ? 'Explore fine gold by jewelry type.' : subcategory === "Men's" ? 'Distinctive designs. Timeless craftsmanship.' : isGoldLinks ? `Explore gold ${activeType?.toLowerCase()} by style and construction.` : 'Explore the collection by style.'}
               </p>
@@ -604,19 +622,12 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
             })),
           ]} />
         )}
-        {isGoldRings && subcategoryOptions && (
-          <nav aria-label="Gold ring categories" className="mx-auto mt-3 max-w-[80rem] border-b border-border/70 pb-3">
-            <div className="flex flex-wrap justify-center gap-2">
-              {['All', ...subcategoryOptions].map((category) => (
-                <button key={category} type="button" aria-pressed={category === subcategory} onClick={() => changeSubcategory(category)}
-                  className="min-h-10 cursor-pointer rounded-md border border-transparent px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-gold/50 hover:text-foreground aria-pressed:border-[#a8885c] aria-pressed:bg-gold/15 aria-pressed:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-foreground">
-                  {category === 'All' ? 'All Rings' : category}
-                </button>
-              ))}
-            </div>
-          </nav>
+        {hasTextCategories && subcategoryOptions && (
+          <CatalogTextCategories label={`${collection} ${categoryLabel?.toLowerCase().replace(/s$/, '')} categories`}
+            allLabel={`All ${categoryLabel}`} options={subcategoryOptions}
+            selected={subcategory} onSelect={changeSubcategory} />
         )}
-        {!isGoldRings && (!hasSelectedCategory || isGoldLinks) && photoCategories.length > 0 && (
+        {!hasTextCategories && (!hasSelectedCategory || isGoldLinks) && photoCategories.length > 0 && (
           <CatalogCategoryCarousel key={[collection, activeType].join('-')} label="Catalog subcategories" size={isGoldLinks ? 'link-card' : 'category'} options={[
             { name: isGoldLinks ? 'All Styles' : 'All styles', image: isGoldChains ? goldCategoryImages.Chains : isGoldLinks ? goldCategoryImages.Bracelets : undefined, selected: !hasSelectedCategory, onSelect: () => changeSubcategory('All') },
             ...photoCategories.map(({ name, image }) => ({
@@ -638,20 +649,11 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
             })),
           ]} />
         )}
-        {(goldCategoryStyles.length > 0 || (isGoldRings && hasSelectedCategory)) && (
-          <VisualStyleNav key={isGoldRings ? subcategory : undefined} label={categoryStyleLabel} options={goldCategoryStyles}
-            photoCards={isGoldRings}
-            clearLabel={isGoldRings ? 'All' : undefined}
-            imageFor={(style) => products.find((product) => product.collection === collection && product.type === activeType &&
-              (product.goldCategory ?? product.subcategory) === subcategory && (isGoldRings ? ringStyleTags(product).includes(style) : product.style === style))?.image}
-            selected={activeGoldCategoryStyle === 'All' ? [] : [activeGoldCategoryStyle]}
-            onClear={() => { setGoldCategoryStyle('All'); setPage(1) }} onSelect={(style) => { setGoldCategoryStyle(style); setPage(1) }} />
-        )}
-        {isLabDiamondRings && ringType === 'Wedding Band' && (
-          <VisualStyleNav label="Band style" options={bandStyles.filter((style) => routeInventory.some((product) => product.bandStyle === style))}
-            imageFor={(style) => products.find((product) => product.collection === collection && product.ringType === ringType && product.bandStyle === style)?.image} selected={bandStyle ? [bandStyle] : []}
-            onClear={() => { setBandStyle(null); setPage(1) }}
-            onSelect={(style) => { setBandStyle(style); setPage(1) }} />
+        {categoryStyles.length > 0 && (
+          <VisualStyleNav key={subcategory} label={categoryStyleLabel} options={categoryStyles}
+            photoCards clearLabel="All" imageFor={(style) => styleImages.get(style)}
+            selected={activeCategoryStyle === 'All' ? [] : [activeCategoryStyle]}
+            onClear={() => { setCategoryStyle('All'); setPage(1) }} onSelect={(style) => { setCategoryStyle(style); setPage(1) }} />
         )}
 
         {showGoldCategories && (
@@ -666,7 +668,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           {showFilterDrawer && (
             <div className="flex items-center gap-3">
-                <button type="button" onClick={() => setDrawerOpen(true)}
+                <button ref={filterButton} type="button" aria-haspopup="dialog" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}
                   className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-3 text-sm hover:border-gold-foreground hover:bg-gold/10">
                   <SlidersHorizontal aria-hidden="true" className="size-4" />
                   Filters{filterChips.length > 0 ? ` (${filterChips.length})` : ''}
@@ -692,7 +694,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
             </details>
           )}
           <p aria-live="polite" className="ml-auto text-sm text-muted-foreground">
-            {filtered.length} {isGoldLinks || isGoldRings ? (filtered.length === 1 ? 'design' : 'designs') : (filtered.length === 1 ? 'piece' : 'pieces')}
+            {filtered.length} {filtered.length === 1 ? 'design' : 'designs'}
           </p>
           <div className="relative min-w-0 basis-full sm:w-56 sm:basis-auto">
             <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -765,14 +767,29 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
         <div className="fixed inset-0 z-[60]">
           <div
             className="absolute inset-0 bg-foreground/40"
-            onClick={() => setDrawerOpen(false)}
+            onClick={closeFilters}
           />
-          <div role="dialog" aria-modal="true" aria-label="Catalog filters" onKeyDown={(event) => { if (event.key === 'Escape') setDrawerOpen(false) }} className="absolute inset-y-0 right-0 flex w-[90%] max-w-sm flex-col bg-background">
+          <div role="dialog" aria-modal="true" aria-label="Catalog filters" onKeyDown={(event) => {
+            if (event.key === 'Escape') closeFilters()
+            if (event.key !== 'Tab') return
+            const controls = [...event.currentTarget.querySelectorAll<HTMLElement>(
+              'button:not(:disabled), input:not(:disabled), summary, [tabindex="0"]',
+            )].filter((element) => element.getClientRects().length > 0)
+            const first = controls[0]
+            const last = controls.at(-1)
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault()
+              last?.focus()
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault()
+              first?.focus()
+            }
+          }} className="absolute inset-y-0 right-0 flex w-[90%] max-w-sm flex-col bg-background">
             <div className="flex items-center justify-between border-b border-border/70 px-6 py-5">
               <span className="text-xs tracking-luxe text-foreground uppercase">
                 Filters
               </span>
-              <button type="button" autoFocus aria-label="Close filters" onClick={() => setDrawerOpen(false)}>
+              <button type="button" autoFocus aria-label="Close filters" onClick={closeFilters}>
                 <X className="size-5 text-foreground" />
               </button>
             </div>
@@ -803,7 +820,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
               <div className="flex items-center gap-4">
                 <button type="button" onClick={reset} disabled={filterChips.length === 0}
                   className="min-h-11 shrink-0 text-sm underline underline-offset-4 disabled:opacity-40">Clear All</button>
-                <button type="button" onClick={() => setDrawerOpen(false)}
+                <button type="button" onClick={closeFilters}
                   className="min-h-11 flex-1 bg-foreground px-3 text-xs tracking-luxe text-primary-foreground uppercase">
                   Show Results <span aria-live="polite">({filtered.length})</span>
                 </button>
@@ -814,6 +831,25 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
       )}
 
     </div>
+  )
+}
+
+function CatalogTextCategories({ label, allLabel, options, selected, onSelect }: {
+  label: string
+  allLabel: string
+  options: readonly string[]
+  selected: string
+  onSelect: (value: string) => void
+}) {
+  return (
+    <nav aria-label={label} className="mx-auto mt-3 flex max-w-[80rem] flex-wrap justify-center gap-2 border-b border-border/70 pb-3">
+      {['All', ...options].map((category) => (
+        <button key={category} type="button" aria-pressed={category === selected} onClick={() => onSelect(category)}
+          className="min-h-10 cursor-pointer rounded-md border border-transparent px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-gold/50 hover:text-foreground aria-pressed:border-[#a8885c] aria-pressed:bg-gold/15 aria-pressed:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-foreground">
+          {category === 'All' ? allLabel : category}
+        </button>
+      ))}
+    </nav>
   )
 }
 
@@ -830,6 +866,15 @@ function ActiveCatalogFilters({ chips }: { chips: { key: string; label: string; 
       ))}
     </ul>
   )
+}
+
+function catalogStyleTags(product: Product) {
+  if (product.type === 'Rings') {
+    if (product.collection === 'Gold') return ringStyleTags(product)
+    const style = product.bandStyle ?? product.designStyle
+    return style ? [style] : []
+  }
+  return product.style ? [product.style] : []
 }
 
 function matchesCatalogSearch(product: Product, query: string) {

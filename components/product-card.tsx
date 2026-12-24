@@ -26,8 +26,11 @@ export function ProductCard({
   const href = `/product/${product.slug}${params.size ? `?${params}` : ''}`
   const compactLink = usesGoldLinkTemplate(product.collection, product.type)
   const goldRing = product.collection === 'Gold' && product.type === 'Rings'
-  const ringMaterial = goldRing ? goldRingStoneMaterial(product) : undefined
-  const ringColors = goldRing ? goldRingColors(product) : []
+  const hasGoldFacts = product.collection === 'Gold' && (goldRing || product.type === 'Pendants')
+  const ringMaterial = hasGoldFacts ? goldRingStoneMaterial(product) : undefined
+  const ringColors = hasGoldFacts ? goldRingColors(product) : []
+  const metalFacts = [product.karat, ringColors.length ? `${ringColors.join(' / ')} Gold` : undefined,
+    ringMaterial === 'Cubic zirconia (CZ)' ? 'CZ' : ringMaterial].filter(Boolean).join(' · ')
   const price = compactLink ? undefined : catalogPrice(product)
   const allConfigurations = compactLink ? publishedLinkConfigurations(product) : []
   const configurations = activeKarats.length ? allConfigurations.filter(({ karat }) => karat && activeKarats.includes(karat)) : allConfigurations
@@ -132,19 +135,13 @@ export function ProductCard({
         </h3>
         {compactLink ? (
           linkMetadata && <p className="mt-1.5 text-xs text-muted-foreground">{linkMetadata}</p>
-        ) : goldRing ? (
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            {[product.karat, ringColors.length ? `${ringColors.join(' / ')} Gold` : undefined, ringMaterial === 'Cubic zirconia (CZ)' ? 'CZ' : ringMaterial].filter(Boolean).join(' · ')}
-          </p>
-        ) : (
+        ) : hasGoldFacts ? (
+          metalFacts && <p className="mt-1.5 text-xs text-muted-foreground">{metalFacts}</p>
+        ) : (!fromCatalogCategory || product.sku) && (
           <div className="mt-1.5 flex items-center gap-2 text-xs tracking-[0.1em] text-muted-foreground uppercase">
-            <span>{product.type}</span>
-            {product.sku && (
-              <>
-                <span className="text-border">|</span>
-                <span>{product.sku}</span>
-              </>
-            )}
+            {!fromCatalogCategory && <span>{product.type}</span>}
+            {!fromCatalogCategory && product.sku && <span className="text-border">|</span>}
+            {product.sku && <span>{product.sku}</span>}
           </div>
         )}
         {cardColors.length > 0 && (

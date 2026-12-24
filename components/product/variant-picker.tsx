@@ -5,6 +5,7 @@ import { ToggleRow } from '@/components/product/toggle-row'
 import { MetalSwatch } from '@/components/product/metal-swatch'
 import type { Karat, MetalColor, ProductSize, ProductVariant } from '@/lib/products'
 import { useProductVariant } from '@/components/product/product-variant-context'
+import { gramWeight } from '@/lib/product-measurements'
 import { chainColorLabel, selectKaratVariant, selectVariantAxis, usesBaseKarat, variantAxisOptions, variantColorOptions, type VariantAxis } from '@/lib/product-variants'
 
 export function VariantPicker({
@@ -15,6 +16,7 @@ export function VariantPicker({
   showColorName = false,
   picturedColor,
   karat,
+  weight,
 }: {
   lengths?: string[]
   variants?: ProductVariant[]
@@ -23,6 +25,7 @@ export function VariantPicker({
   showColorName?: boolean
   picturedColor?: MetalColor
   karat?: Karat
+  weight?: string
 }) {
   const sharedVariant = useProductVariant()
   // Optional axes are derived from stored combinations, never a Cartesian product.
@@ -46,6 +49,17 @@ export function VariantPicker({
   const sizeRows = savedSizes ?? sizeViews
   const widthMm = sharedVariant?.widthMm
   const lengthInches = sharedVariant?.lengthInches
+  const measuredSize = (widthMm != null || lengthInches != null)
+    ? savedSizes?.find((size) => size.widthMm === widthMm && size.lengthInches === lengthInches)
+    : undefined
+  const measuredWeight = measuredSize?.weightGrams
+  const fixedWeight = !sizeRows.length && lengths.length <= 1
+    ? gramWeight(selected?.specs?.find(({ label }) => label === 'Weight')?.value) ??
+      (baseKaratSelected && !selected ? gramWeight(weight) : undefined)
+    : undefined
+  const weightLabel = measuredWeight != null && Number.isFinite(measuredWeight) && measuredWeight > 0
+    ? `${measuredWeight} g`
+    : fixedWeight
   const previewWidths = [...new Set(sizeRows.map((row) => row.widthMm).filter((width) => width != null))].sort((a, b) => a - b)
   const previewLengths = [...new Set(sizeRows.filter((row) => widthMm == null || row.widthMm === widthMm).map((row) => row.lengthInches).filter((length) => length != null))].sort((a, b) => a - b)
 
@@ -136,13 +150,18 @@ export function VariantPicker({
           )}
         </div>
       )}
-      {baseKaratSelected && !savedSizes && !sizeViews.length && lengths.length > 1 && (
-        <ToggleRow inline={compactLink} label="Length" options={lengths} value={length ?? ''} onChange={(value) => {
+      {baseKaratSelected && !savedSizes && !sizeViews.length && lengths.length > 0 && (
+        <ToggleRow inline={compactLink} label="Length" options={lengths} value={lengths.length === 1 ? lengths[0] : length ?? ''} onChange={lengths.length > 1 ? (value) => {
           setLength(value)
           sharedVariant?.setLengthInches(parseFloat(value))
-        }} />
+        } : undefined} />
       )}
 
+      {compactLink && weightLabel && (
+        <p aria-live="polite" className="grid gap-2 text-sm sm:grid-cols-[5.75rem_minmax(0,1fr)]">
+          <span className="font-medium">Weight</span><span>{weightLabel}</span>
+        </p>
+      )}
       {!compactLink && finishControls}
     </div>
   )

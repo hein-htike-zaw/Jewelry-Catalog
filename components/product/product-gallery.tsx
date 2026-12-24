@@ -53,7 +53,11 @@ export function ProductGallery({
   const formattedLinkCaption = uniformLinkGallery && selection?.karat
     ? linkCaption?.replace(/\b(?:10K|14K) Gold\b/, `${selection.karat} Gold`)
     : linkCaption
-  const referenceNote = selection?.referenceNote ?? sizeGuide?.referenceNote ?? galleryReferenceNote ??
+  const pendantSize = selectedState?.pendantSize
+  const referenceNote = (pendantSize?.referenceImage
+    ? `${pendantSize.label} · Scaled design reference`
+    : pendantSize && !pendantSize.gallery?.length ? 'Design reference photo. See the height under Product details.' : undefined) ??
+    selection?.referenceNote ?? sizeGuide?.referenceNote ?? galleryReferenceNote ??
     (stickyLinkGallery && selection && !hasVariantImage ? 'Design reference photo.' : undefined)
   const overviewLabel = sizeGuide?.inquiryOnly ? 'display photo' : 'width assortment comparison'
   const variantDescription = selection ? [selection.construction, `${selection.color} Gold`, selection.finish === 'Two-Tone' ? selection.finish : undefined, selection.cut, selection.surface === 'Pavé' ? 'Pavé gold finish' : undefined, !uniformLinkGallery && selection.profile ? `${selection.profile} profile` : undefined].filter(Boolean).join(' · ') : ''
@@ -65,12 +69,17 @@ export function ProductGallery({
   const hasSizeGuide = Boolean(overviewImage || sizeView)
   const hoopDimensions = showClassicHoopSizes ? selectedState?.hoopDimensions : undefined
   const hoopImage = hoopDimensions && classicHoopSizePhoto(hoopDimensions.diameterMm, hoopDimensions.thicknessMm)
-  const baseImages = hoopImage ? [hoopImage] : galleryPreview ? [galleryPreview.image, ...images.slice(1).filter((src) => src !== galleryPreview.image)] : selection?.gallery?.length ? selection.gallery : selection?.image ? [selection.image] : overviewImage && (referenceNote || selection?.sizeGuide?.overviewImage) ? [overviewImage, ...images.filter((src) => src !== overviewImage)] : images
+  const baseImages = pendantSize?.gallery?.length ? pendantSize.gallery
+    : pendantSize?.referenceImage ? [pendantSize.referenceImage, ...images.slice(1).filter((src) => src !== pendantSize.referenceImage)]
+    : hoopImage ? [hoopImage] : galleryPreview ? [galleryPreview.image, ...images.slice(1).filter((src) => src !== galleryPreview.image)] : selection?.gallery?.length ? selection.gallery : selection?.image ? [selection.image] : overviewImage && (referenceNote || selection?.sizeGuide?.overviewImage) ? [overviewImage, ...images.filter((src) => src !== overviewImage)] : images
   const sizeImage = sizeView?.image
-  const displayImages = sizeImage ? [sizeImage, ...baseImages.filter((src) => src !== sizeImage)] : baseImages
-  const galleryKey = `${hoopImage ?? galleryPreview?.image ?? selection?.id ?? selection?.image ?? images.join('|')}:${sizeView ? `${sizeView.widthMm}-${sizeView.lengthInches}` : 'overview'}:${selectedState?.selectionRevision ?? 0}`
+  const displayImages = pendantSize?.dimensionImage
+    ? [...new Set([...baseImages, pendantSize.dimensionImage])]
+    : sizeImage ? [sizeImage, ...baseImages.filter((src) => src !== sizeImage)] : baseImages
+  const galleryKey = `${pendantSize?.heightMm ?? ''}:${hoopImage ?? galleryPreview?.image ?? selection?.id ?? selection?.image ?? images.join('|')}:${sizeView ? `${sizeView.widthMm}-${sizeView.lengthInches}` : 'overview'}:${selectedState?.selectionRevision ?? 0}`
   if (active.key !== galleryKey) setActive({ key: galleryKey, index: 0 })
   const activeIndex = active.key === galleryKey ? Math.min(active.index, displayImages.length - 1) : 0
+  const pendantReferenceScale = activeIndex === 0 && pendantSize?.referenceImage ? pendantSize.referenceScale : undefined
   const activePreview = activeIndex === 0 ? galleryPreview : undefined
   const ringOpening = activePreview?.ringOpening
   const render = activePreview?.render
@@ -83,7 +92,7 @@ export function ProductGallery({
     if (src === overviewImage) selectedState?.showOverview()
     else setActive({ key: galleryKey, index })
   }
-  const caption = captions?.[currentImage]
+  const caption = currentImage === pendantSize?.dimensionImage ? 'Dimension reference' : captions?.[currentImage]
   const imageFraming = (src: string) => {
     const closeup = closeups?.[src]
     if (!closeup) return undefined
@@ -94,7 +103,7 @@ export function ProductGallery({
   const lensSize = 200
   const magnification = 2.5
   const moveZoom = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'mouse' || renderReady || closeups?.[currentImage]) return
+    if (event.pointerType !== 'mouse' || renderReady || pendantReferenceScale != null || closeups?.[currentImage]) return
     const frame = event.currentTarget
     const image = frame.querySelector('img')
     if (!image?.complete || !image.naturalWidth) return
@@ -144,7 +153,7 @@ export function ProductGallery({
               key={src + i}
               type="button"
               onClick={() => selectImage(src, i)}
-              aria-label={src === overviewImage ? sizeGuide?.inquiryOnly ? 'View display photo' : 'View assortment comparison' : sizeView && i === 0 ? 'View selected size' : captions?.[src] ?? `View image ${i + 1}`}
+              aria-label={src === pendantSize?.dimensionImage ? 'View dimension reference' : src === overviewImage ? sizeGuide?.inquiryOnly ? 'View display photo' : 'View assortment comparison' : sizeView && i === 0 ? 'View selected size' : captions?.[src] ?? `View image ${i + 1}`}
               aria-pressed={activeIndex === i}
               className={[
                 'relative size-20 shrink-0 cursor-pointer overflow-hidden rounded-md border transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#80623f]',
@@ -181,7 +190,10 @@ export function ProductGallery({
             alt={showLiveModel ? '' : caption ? `${imageName} — ${caption}` : imageName}
             fill
             priority
-            style={imageFraming(currentImage)}
+            style={pendantReferenceScale == null ? imageFraming(currentImage) : {
+              transform: `scale(${pendantReferenceScale})`,
+              transformOrigin: 'center bottom',
+            }}
             sizes="(min-width: 1024px) 50vw, 100vw"
             className={containImages || (activeIndex === 0 && (hasSizeGuide || selection?.imageFit === 'contain')) ? 'catalog-photo bg-background object-contain' : 'catalog-photo object-cover'}
           />

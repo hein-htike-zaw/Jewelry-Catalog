@@ -34,13 +34,23 @@ export interface ProductSizeGuide {
 export interface ProductSize {
   widthMm?: number
   lengthInches?: number
+  weightGrams?: number
   image?: string
   approximate?: boolean
 }
 
 export interface PendantSize {
+  id?: string
+  label?: string
   heightMm: number
   weight: string
+  widthMm?: number
+  bailOpening?: string
+  gallery?: string[]
+  dimensionImage?: string
+  referenceImage?: string
+  referenceScale?: number
+  mockMeasurements?: boolean
 }
 
 export interface ProductVariant {
@@ -214,6 +224,8 @@ export interface Product {
   bangleSizes?: number[]
   sizes?: ProductSize[]
   pendantSizes?: PendantSize[]
+  defaultPendantSizeId?: string
+  pendantDimensionImage?: string
   sizeGuide?: ProductSizeGuide
   /** Show the saved lengths with the catalog assortment image. */
   showLengthAssortment?: boolean
@@ -393,7 +405,7 @@ export const goldSubcategoriesByType: Partial<Record<ProductType, string[]>> = {
   Rings: ["Men's", "Women's", 'Fancy', 'Engagement', 'Wedding Bands', 'Trio Sets'],
   Chains: ['Assorted', 'Fancy'],
   Bracelets: ['Assorted', 'Fancy', 'Evil Eyes', 'ID', 'Child ID', 'Bangles'],
-  Pendants: ['Crosses', 'Saints', 'Jesus Faces', 'Virgin Mary', 'Angels', 'Religious Medals', 'Initials & Names', 'Zodiac', 'Hearts', 'Animals', 'Symbols & Charms', 'Coins & Medallions'],
+  Pendants: ['Crosses', 'Saints', 'Jesus Faces', 'Virgin Mary', 'Angels', 'Religious Medals', 'Initials & Names', 'Zodiac', 'Hearts', 'Animals', 'Symbols & Charms'],
   Earrings: ['Hoops', 'Huggies', 'Drops & Dangles'],
 }
 
@@ -709,13 +721,15 @@ const goldTrioRings: Product[] = [
   }
 })
 
-function pendantGallery(slug: string, coverImage: string, wornView = 'worn') {
+function pendantGallery(slug: string, coverImage: string, wornView = 'worn', includeSide = false) {
   const backImage = `/images/products/${slug}-back-ivory.webp`
+  const sideImage = `/images/products/${slug}-side-gallery.webp`
   const wornImage = `/images/products/${slug}-${wornView}-ivory.webp`
   return {
-    gallery: [coverImage, backImage, wornImage],
+    gallery: [coverImage, backImage, ...(includeSide ? [sideImage] : []), wornImage],
     galleryCaptions: {
       [backImage]: 'Back view reference',
+      ...(includeSide ? { [sideImage]: 'Side view reference' } : {}),
       [wornImage]: 'Model reference',
     },
   }
@@ -749,7 +763,7 @@ const sizedJesusPendants: Product[] = [
     weight: 'Varies by height',
     pendantSizes: sizes,
     image,
-    ...pendantGallery(slug, image),
+    ...pendantGallery(slug, image, 'worn', true),
     description,
     specs: [
       { label: 'Metal', value: '14K Yellow Gold' },
@@ -758,6 +772,17 @@ const sizedJesusPendants: Product[] = [
     ],
   }
 })
+
+const plainCrossSizeOptions: PendantSize[] = [
+  { id: 'small', label: 'Small', heightMm: 20, widthMm: 12, weight: '1.4 g' },
+  { id: 'medium', label: 'Medium', heightMm: 25, widthMm: 15, weight: '2.0 g' },
+  { id: 'large', label: 'Large', heightMm: 30, widthMm: 18, weight: '2.8 g' },
+].map((size) => ({
+  ...size,
+  referenceImage: '/images/products/gold-pendant-plain-cross-ivory.webp',
+  referenceScale: size.heightMm / 30,
+  mockMeasurements: true,
+}))
 
 const goldPendants: Product[] = [
 { design: 'flared-cross', name: 'Flared Cross Pendant', category: 'Crosses', style: 'Flared Cross', weight: '2.8 g',
@@ -818,6 +843,7 @@ const goldPendants: Product[] = [
     karat: '14K',
     weight,
     image,
+    ...(design === 'plain-cross' ? { pendantSizes: plainCrossSizeOptions, defaultPendantSizeId: 'medium' } : {}),
     ...(referenceViews ? {
       gallery: [image, `/images/products/${slug}-back-ivory.webp`, `/images/products/${slug}-angled-ivory.webp`],
       galleryCaptions: {
@@ -825,7 +851,7 @@ const goldPendants: Product[] = [
         [`/images/products/${slug}-back-ivory.webp`]: 'Back reference',
         [`/images/products/${slug}-angled-ivory.webp`]: 'Angled reference',
       },
-    } : pendantGallery(slug, image, design === 'saint-michael' ? 'worn-close' : undefined)),
+    } : pendantGallery(slug, image, design === 'saint-michael' ? 'worn-close' : 'worn', true)),
     description,
     specs: [
       { label: 'Metal color', value: 'Yellow Gold' },
@@ -1457,7 +1483,7 @@ export const products: Product[] = [
     style: 'Beveled Cross',
     weight: '4.8 g',
     image: '/images/products/cross-pendant-14k-ivory-catalog.webp',
-    ...pendantGallery('cross-pendant-14k', '/images/products/cross-pendant-14k-ivory-catalog.webp'),
+    ...pendantGallery('cross-pendant-14k', '/images/products/cross-pendant-14k-ivory-catalog.webp', 'worn', true),
     description:
       'A clean, beveled 14K gold cross pendant with a bright polished surface. Sold as pendant only; pair with any chain in the collection.',
     specs: [
