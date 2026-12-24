@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { catalogPhotoSource } from '@/lib/catalog-photo'
+import { goldRingColors, goldRingStoneMaterial } from '@/lib/gold-ring-catalog'
 import type { Karat, Product, ProductSize } from '@/lib/products'
 import { publishedLinkConfigurations, usesGoldLinkTemplate } from '@/lib/gold-link-catalog'
 import { earringReferenceSpecs } from '@/lib/earring-reference-specs'
@@ -24,6 +25,9 @@ export function ProductCard({
   if (variantReference) params.set('variant', variantReference)
   const href = `/product/${product.slug}${params.size ? `?${params}` : ''}`
   const compactLink = usesGoldLinkTemplate(product.collection, product.type)
+  const goldRing = product.collection === 'Gold' && product.type === 'Rings'
+  const ringMaterial = goldRing ? goldRingStoneMaterial(product) : undefined
+  const ringColors = goldRing ? goldRingColors(product) : []
   const price = compactLink ? undefined : catalogPrice(product)
   const allConfigurations = compactLink ? publishedLinkConfigurations(product) : []
   const configurations = activeKarats.length ? allConfigurations.filter(({ karat }) => karat && activeKarats.includes(karat)) : allConfigurations
@@ -128,6 +132,10 @@ export function ProductCard({
         </h3>
         {compactLink ? (
           linkMetadata && <p className="mt-1.5 text-xs text-muted-foreground">{linkMetadata}</p>
+        ) : goldRing ? (
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {[product.karat, ringColors.length ? `${ringColors.join(' / ')} Gold` : undefined, ringMaterial === 'Cubic zirconia (CZ)' ? 'CZ' : ringMaterial].filter(Boolean).join(' · ')}
+          </p>
         ) : (
           <div className="mt-1.5 flex items-center gap-2 text-xs tracking-[0.1em] text-muted-foreground uppercase">
             <span>{product.type}</span>

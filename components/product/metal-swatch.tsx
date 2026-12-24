@@ -23,25 +23,29 @@ export function MetalColorDot({ color, finish = 'Plain', className = 'size-4 shr
     style={{ background, borderColor }} />
 }
 
-export function MetalSwatch({ color, finish, label, selected, onClick }: {
+export function MetalSwatch({ color, finish, label, caption = label, selected, onClick }: {
   color: MetalColor
   finish?: Finish
   label: string
+  caption?: string
   selected: boolean
   onClick?: () => void
 }) {
   const swatchClass = [
     'relative inline-flex size-10 shrink-0 rounded-full border bg-background p-1 transition-colors',
     selected ? 'border-[#987749] ring-1 ring-[#987749]/40' : 'border-transparent',
+    onClick ? 'group-hover:border-gold' : '',
   ].join(' ')
-  const swatch = <MetalColorDot color={color} finish={finish} className="size-full" />
+  const swatch = <span className={swatchClass}><MetalColorDot color={color} finish={finish} className="size-full" /></span>
+  const captionText = <span className={`text-xs text-center ${selected ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>{caption}</span>
+  const layoutClass = 'inline-flex flex-col items-center gap-1.5'
 
   return onClick ? (
     <button type="button" aria-label={label} aria-pressed={selected} onClick={onClick}
-      className={`${swatchClass} cursor-pointer hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80623f]`}>
-      {swatch}
+      className={`${layoutClass} group cursor-pointer rounded-md hover:text-gold-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80623f]`}>
+      {swatch}{captionText}
     </button>
   ) : (
-    <span role="img" aria-label={label} className={swatchClass}>{swatch}</span>
+    <span role="img" aria-label={label} className={layoutClass}>{swatch}{captionText}</span>
   )
 }

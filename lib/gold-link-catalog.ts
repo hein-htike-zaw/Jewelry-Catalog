@@ -59,3 +59,14 @@ export function matchesLinkConfiguration(configuration: LinkConfiguration, filte
     (!filters.color.length || (configuration.color != null && filters.color.includes(configuration.color))) &&
     (!filters.finish.length || (configuration.finish != null && filters.finish.includes(configuration.finish)))
 }
+
+export function supportsLinkFilterOption<Key extends keyof LinkFilters>(
+  configurations: readonly LinkConfiguration[],
+  filters: LinkFilters,
+  key: Key,
+  value: NonNullable<LinkAttributes[Key]>,
+) {
+  return configurations.some((configuration) =>
+    matchesLinkConfiguration(configuration, { ...filters, [key]: [value] }),
+  )
+}

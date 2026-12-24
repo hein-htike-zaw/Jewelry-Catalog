@@ -14,7 +14,7 @@ export function ringSpecifications(product: Product) {
   const specs = product.specs.filter((spec) => spec.label !== 'Sizing')
   const metal = specs.find((spec) => spec.label === 'Metal')
   const styleLabels = ['Style', 'Band style', 'Band profile']
-  const style = specs.find((spec) => styleLabels.includes(spec.label))?.value
+  const style = product.ringStyleTags?.length ? product.ringStyleTags.join(' · ') : specs.find((spec) => styleLabels.includes(spec.label))?.value
     ?? product.bandStyle ?? product.style
   const availability = specs.find((spec) => spec.label === 'Availability')
 

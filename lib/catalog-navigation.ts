@@ -15,7 +15,7 @@ export function catalogSubcategories(collection: Collection | 'All', type: Produ
   if (collection === 'Lab Diamond' && type === 'Rings') return ringTypes
   if (collection === 'Lab Diamond' && type === 'Bracelets') return labDiamondBraceletCategories
   if ((collection === 'Lab Diamond' || collection === 'Diamond') && type === 'Earrings') return undefined
-  if (usesGoldLinkTemplate(collection, type)) {
+  if (usesGoldLinkTemplate(collection, type) || (collection === 'Gold' && type === 'Rings')) {
     const populated = new Set(products.flatMap((product) => {
       const category = product.goldCategory ?? product.subcategory
       return product.collection === collection && product.type === type && category ? [category] : []

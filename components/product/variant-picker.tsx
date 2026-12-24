@@ -101,36 +101,26 @@ export function VariantPicker({
       {selected && !selected.unconfirmedAppearance && (
         <div className={compactLink ? 'grid gap-2 sm:grid-cols-[5.75rem_minmax(0,1fr)] sm:items-center' : undefined}>
           <p className={compactLink ? 'text-sm font-medium' : 'mb-3 text-xs tracking-luxe text-muted-foreground uppercase'}>{compactLink ? 'Gold Color' : 'Color'}</p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-start gap-3">
             {options.map((v) => {
               const isSelected = v.color === selected.color && v.finish === selected.finish
               return (
-                <div key={v.id ?? `${v.color}-${v.finish}`} className={showColorName ? 'flex flex-col items-center gap-1 text-center' : undefined}>
-                  <MetalSwatch color={v.color} finish={v.finish}
-                    label={showColorName ? chainColorLabel(v) : `${v.color} ${v.finish}`} selected={isSelected}
-                    onClick={options.length > 1 ? () => selectVariant(v) : undefined} />
-                  {showColorName && (
-                    <span className={`text-xs ${isSelected ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>
-                      {chainColorLabel(v)}
-                    </span>
-                  )}
-                </div>
+                <MetalSwatch key={v.id ?? `${v.color}-${v.finish}`} color={v.color} finish={v.finish}
+                  label={showColorName ? chainColorLabel(v) : `${v.color} ${v.finish}`} caption={chainColorLabel(v)} selected={isSelected}
+                  onClick={options.length > 1 ? () => selectVariant(v) : undefined} />
               )
             })}
           </div>
-          {!compactLink && <p className="mt-3 text-sm text-foreground">
-            {selected.color} · {selected.finish}
-            {selected.surface ? ` · ${selected.surface === 'Pavé' ? 'Pavé gold finish' : 'Regular gold finish'}` : ''}
-            {selected.profile ? ` · ${selected.profile} profile` : ''}
+          {!compactLink && (selected.surface || selected.profile) && <p className="mt-3 text-sm text-foreground">
+            {[selected.surface && (selected.surface === 'Pavé' ? 'Pavé gold finish' : 'Regular gold finish'), selected.profile && `${selected.profile} profile`].filter(Boolean).join(' · ')}
           </p>}
         </div>
       )}
       {!selected && picturedColor && (
         <div className="grid gap-2 sm:grid-cols-[5.75rem_minmax(0,1fr)] sm:items-center">
           <p className="text-sm font-medium">Gold Color</p>
-          <div className="inline-flex items-center gap-2">
+          <div className="flex items-start">
             <MetalSwatch color={picturedColor} label={`${picturedColor} Gold shown`} selected />
-            <span className="text-xs text-muted-foreground">{picturedColor} Gold shown</span>
           </div>
         </div>
       )}

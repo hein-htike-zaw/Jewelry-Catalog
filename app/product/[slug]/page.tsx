@@ -1,18 +1,22 @@
 import { notFound, permanentRedirect } from 'next/navigation'
+import { Info } from 'lucide-react'
 import { CatalogBreadcrumbItem } from '@/components/catalog/catalog-breadcrumb-item'
 import { catalogProductSubcategory, catalogScopeHref } from '@/lib/catalog-navigation'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { ProductGallery } from '@/components/product/product-gallery'
+import { BangleSizeOptions } from '@/components/product/bangle-size-options'
 import { HoopPairWeight, HoopSizeOptions } from '@/components/product/hoop-size-options'
 import { PendantSizeOptions, PendantSizeValue } from '@/components/product/pendant-size-options'
 import { ProductBackLink } from '@/components/product/product-back-link'
 import { WeddingBandOptions, WeddingBandWeight } from '@/components/product/wedding-band-options'
 import { ringSizeLabel, ringSpecifications, weddingBandPreviewLabel } from '@/lib/ring-sizing'
 import { defaultWeddingBandVariant } from '@/lib/wedding-band-variants'
-import { usesGoldLinkTemplate } from '@/lib/gold-link-catalog'
+import { publishedLinkConfigurations, usesGoldLinkTemplate } from '@/lib/gold-link-catalog'
+import { goldRingColors, goldRingStoneMaterial } from '@/lib/gold-ring-catalog'
 import { catalogPrice } from '@/lib/catalog-price'
-import { chainVariantReference } from '@/lib/product-variants'
+import { catalogMetalSwatch, chainVariantReference, type ChainFilterColor } from '@/lib/product-variants'
+import { MetalSwatch } from '@/components/product/metal-swatch'
 import { classicHoopsSlug } from '@/lib/hoop-sizing'
 import { earringReferenceSpecs } from '@/lib/earring-reference-specs'
 import { ProductCard } from '@/components/product-card'
@@ -56,10 +60,18 @@ export default async function ProductPage({
   const isEarring = product.type === 'Earrings'
   const referenceSpecs = earringReferenceSpecs(product)
   const karat = product.karat ?? referenceSpecs?.karat
+  const fixedColor = publishedLinkConfigurations(product)[0]?.color
+  const fixedLength = product.specs.find(({ label }) => label === 'Length')?.value
+  const bangleSizes = product.bangleSizes
+  const sizedBangle = Boolean(compactLink && bangleSizes?.length && karat && fixedColor)
+  const fixedBracelet = compactLink && isBracelet && !variants?.length && !product.sizeGuide && !product.sizes?.length && !product.lengths?.length && karat && fixedColor && fixedLength && /^[\d.]+\s*g$/.test(product.weight)
   const isGoldHoop = product.collection === 'Gold' && product.type === 'Earrings' && product.goldCategory === 'Hoops'
   const pendantSizes = product.pendantSizes
   const hasPendantSizes = Boolean(pendantSizes?.length)
   const isWeddingBand = isRing && product.ringType === 'Wedding Band'
+  const fixedGoldRing = product.collection === 'Gold' && isRing && !isWeddingBand && !variants?.length && !product.sizeGuide && !product.sizes?.length && !product.lengths?.length && !product.weddingBandSizes?.length && !product.weddingBandPreviews?.length
+  const compactDetail = compactLink || fixedGoldRing
+  const ringColors = fixedGoldRing ? goldRingColors(product) : []
   const bandPreview = product.weddingBandPreviews?.find((preview) => preview.image === product.image)
   const initialBand = defaultWeddingBandVariant(product.slug, product.weddingBandSizes)
   const initialBandPhoto = initialBand && product.weddingBandPreviews?.find((preview) =>
@@ -80,9 +92,9 @@ export default async function ProductPage({
       <SiteHeader />
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
-          <div className={compactLink ? 'flex flex-wrap items-center gap-x-4 gap-y-1' : undefined}>
-          <ProductBackLink href={catalogScopeHref(product.collection, product.type)} inline={compactLink} />
-          {compactLink && <span aria-hidden="true" className="h-4 w-px bg-border" />}
+          <div className={compactDetail ? 'flex flex-wrap items-center gap-x-4 gap-y-1' : undefined}>
+          <ProductBackLink href={catalogScopeHref(product.collection, product.type)} inline={compactDetail} />
+          {compactDetail && <span aria-hidden="true" className="h-4 w-px bg-border" />}
           <nav aria-label="Catalog breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
             <CatalogBreadcrumbItem root label="Full Showroom" href="/catalog" />
             <CatalogBreadcrumbItem label={product.collection} href={catalogScopeHref(product.collection)} />
@@ -95,8 +107,10 @@ export default async function ProductPage({
           </div>
 
           <ProductVariantProvider key={`${product.slug}:${initialVariant ? chainVariantReference(initialVariant) : ''}`} initialVariant={initialVariant} sizes={product.sizes} sizeGuide={product.sizeGuide} initialPendantSize={pendantSizes?.[0]} lengths={product.lengths} baseKarat={product.karat} autoSelectLength={compactLink && isBracelet}>
-          <div className={compactLink ? 'mt-5 grid gap-7 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start lg:gap-9' : 'mt-8 grid gap-12 lg:grid-cols-2 lg:gap-16'}>
-            <ProductGallery images={gallery} captions={product.galleryCaptions} closeups={product.galleryCloseups} name={product.name} isBracelet={isBracelet} stickyLinkGallery={compactLink} uniformLinkGallery={compactLink}
+          <div className={compactDetail ? 'mt-5 grid gap-7 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start lg:gap-9' : 'mt-8 grid gap-12 lg:grid-cols-2 lg:gap-16'}>
+            <ProductGallery images={gallery} captions={product.galleryCaptions} closeups={product.galleryCloseups} name={product.name} isBracelet={isBracelet} stickyLinkGallery={compactDetail} uniformLinkGallery={compactLink} squareGallery={fixedGoldRing}
+              plainCaption={Boolean(fixedBracelet) || sizedBangle}
+              galleryReferenceNote={sizedBangle ? 'Design reference photo. Size selection is for reference.' : product.galleryReferenceNote}
               linkCaption={compactLink ? [product.name, karat && `${karat} Gold`, subcategory].filter(Boolean).join(' · ') : undefined}
               showClassicHoopSizes={product.slug === classicHoopsSlug}
               initialPreview={bandPreview && {
@@ -108,13 +122,13 @@ export default async function ProductPage({
                 reference: initialBand?.model === 'classic-domed' ? 'Reference photo · ring size not pictured' : undefined,
               }} />
 
-            <div className={compactLink ? undefined : "lg:pt-4"}>
-              {compactLink && <p className="mb-3 text-xs tracking-luxe text-gold-foreground uppercase">The Gold Collection</p>}
-              {!compactLink && <p className="text-xs tracking-luxe text-gold-foreground uppercase">
+            <div className={compactDetail ? undefined : "lg:pt-4"}>
+              {compactDetail && <p className="mb-3 text-xs tracking-luxe text-gold-foreground uppercase">The Gold Collection</p>}
+              {!compactDetail && <p className="text-xs tracking-luxe text-gold-foreground uppercase">
                 {product.collection}
                 {karat ? ` · ${karat} Gold` : ''}
               </p>}
-              <h1 className={`font-serif text-4xl leading-tight text-foreground lg:text-5xl ${compactLink ? '' : 'mt-4'}`}>
+              <h1 className={`font-serif text-4xl leading-tight text-foreground lg:text-5xl ${compactDetail ? '' : 'mt-4'}`}>
                 {product.name}
               </h1>
               {!compactLink && product.sku && (
@@ -124,12 +138,12 @@ export default async function ProductPage({
               )}
               {price && <p className="mt-3 text-sm text-foreground">{price.label}</p>}
 
-              <p className={`max-w-md text-[15px] leading-relaxed text-muted-foreground ${compactLink ? 'mt-4' : 'mt-7'}`}>
+              <p className={`max-w-md text-[15px] leading-relaxed text-muted-foreground ${compactDetail ? 'mt-4' : 'mt-7'}`}>
                 {product.description}
               </p>
 
               {/* Key facts */}
-              {!compactLink && <div className="mt-8 grid grid-cols-3 border-y border-border/70 divide-x divide-border/70">
+              {!compactDetail && <div className="mt-8 grid grid-cols-3 border-y border-border/70 divide-x divide-border/70">
                 <Fact label={karat ? "Karat" : "Collection"} value={karat ?? product.collection} />
                 <Fact label={hasPendantSizes ? 'Pendant height' : isRing ? 'US ring size' : 'Type'}
                   value={hasPendantSizes ? <PendantSizeValue field="height" /> : isRing ? ringSizeLabel(product) : product.type} />
@@ -143,12 +157,29 @@ export default async function ProductPage({
               {hasPendantSizes && pendantSizes && <PendantSizeOptions sizes={pendantSizes} />}
               {isGoldHoop && <HoopSizeOptions hasReferenceWeight={Boolean(referenceSpecs)} />}
 
-              {(compactLink || product.sizeGuide || (product.sizes && product.sizes.length > 0) || (product.lengths && product.lengths.length > 0) ||
+              {fixedBracelet && <FixedProductDetails rows={[
+                { label: 'Karat', value: karat },
+                { label: 'Gold Color', value: <FixedGoldColor colors={[fixedColor]} /> },
+                { label: 'Length', value: fixedLength.replace('"', '″') },
+                { label: 'Weight', value: product.weight },
+              ]} />}
+
+              {fixedGoldRing && <FixedProductDetails serifValues rows={[
+                { label: 'Karat', value: karat ? `${karat} Gold` : undefined },
+                { label: 'Gold Color', value: ringColors.length ? <FixedGoldColor colors={ringColors} /> : undefined },
+                { label: 'US Ring Size', value: recordedFact(ringSizeLabel(product))?.replace(/^US\s+/, '') },
+                { label: 'Weight', value: /^[\d.]+\s*g$/.test(product.weight) ? product.weight : undefined },
+                { label: 'Stone Material', value: recordedFact(goldRingStoneMaterial(product)) },
+              ]} />}
+
+              {sizedBangle && bangleSizes && karat && fixedColor && <BangleSizeOptions sizes={bangleSizes} karat={karat} color={fixedColor} />}
+
+              {!fixedGoldRing && !fixedBracelet && !sizedBangle && (compactLink || product.sizeGuide || (product.sizes && product.sizes.length > 0) || (product.lengths && product.lengths.length > 0) ||
                 (variants && variants.length > 0)) && (
                 <VariantPicker sizes={product.sizes} lengths={product.lengths} variants={variants} compactLink={compactLink} showColorName={compactLink} picturedColor={compactLink ? product.picturedGoldColor : undefined} karat={product.karat} />
               )}
 
-              {compactLink && isBracelet && product.weight && product.weight !== 'By inquiry' && (
+              {!fixedBracelet && compactLink && isBracelet && product.weight && product.weight !== 'By inquiry' && (
                 <p className="mt-3 text-sm text-muted-foreground">Weight <span className="text-foreground">{product.weight}</span></p>
               )}
 
@@ -158,17 +189,17 @@ export default async function ProductPage({
                 </p>
               )}
 
-              {isWeddingBand ? (
+              {!fixedGoldRing && !fixedBracelet && !sizedBangle && (isWeddingBand ? (
                 <WeddingBandOptions product={product} initialBand={initialBand} specifications={specifications} karat={karat} />
               ) : <ProductSpecifications product={product} rows={specifications} karat={karat} isGoldHoop={isGoldHoop}
-                showSections={!compactLink} />}
+                showSections={!compactLink} />)}
             </div>
           </div>
 
           </ProductVariantProvider>
 
           {/* Related */}
-          <section className={compactLink ? 'mt-16 border-t border-border/70 pt-10 lg:mt-20' : 'mt-24 border-t border-border/70 pt-16 lg:mt-32'}>
+          {related.length > 0 && <section className={compactDetail ? 'mt-16 border-t border-border/70 pt-10 lg:mt-20' : 'mt-24 border-t border-border/70 pt-16 lg:mt-32'}>
             <h2 className="mb-10 font-serif text-3xl text-foreground lg:text-4xl">
               You may also consider
             </h2>
@@ -177,11 +208,38 @@ export default async function ProductPage({
                 <ProductCard key={p.slug} product={p} />
               ))}
             </div>
-          </section>
+          </section>}
         </div>
       </main>
       <SiteFooter />
     </div>
+  )
+}
+
+function recordedFact(value?: string) {
+  return value && !/by inquiry|unknown|unconfirmed|pending|varies|not specified|confirmation/i.test(value) ? value : undefined
+}
+
+function FixedGoldColor({ colors }: { colors: ChainFilterColor[] }) {
+  return <span className="flex flex-wrap items-start gap-3 font-sans">
+    {colors.map(color => <MetalSwatch key={color} {...catalogMetalSwatch(color)} label={`${color} Gold`} selected={false} />)}
+  </span>
+}
+
+function FixedProductDetails({ rows, serifValues = false }: { rows: { label: string; value: React.ReactNode }[]; serifValues?: boolean }) {
+  const facts = rows.filter(({ value }) => value != null && value !== '')
+  return (
+    <section aria-label="Product details" className="mt-7">
+      {facts.length > 0 && <dl className="space-y-4 border-y border-gold-foreground/40 py-6 text-sm sm:text-base">
+        {facts.map(({ label, value }) => (
+          <div key={label} className="grid grid-cols-[minmax(6rem,2fr)_3fr] items-center gap-4">
+            <dt className="font-medium">{label}</dt>
+            <dd className={serifValues ? 'font-serif text-lg text-foreground' : label === 'Weight' ? 'font-semibold' : 'text-muted-foreground'}>{value}</dd>
+          </div>
+        ))}
+      </dl>}
+      <p className="mt-5 flex items-center gap-3 text-sm leading-relaxed text-muted-foreground"><Info aria-hidden="true" className="size-4 shrink-0 text-gold-foreground" />Current availability is subject to confirmation.</p>
+    </section>
   )
 }
 

@@ -15,6 +15,7 @@ export function VisualOptionGrid<T extends string>({
   renderIcon,
   photoTiles = false,
   initialCount = 8,
+  columns,
 }: {
   options: T[]
   selected: T[]
@@ -22,6 +23,7 @@ export function VisualOptionGrid<T extends string>({
   renderIcon: (value: T) => ReactNode
   photoTiles?: boolean
   initialCount?: number
+  columns?: 2
 }) {
   const [expanded, setExpanded] = useState(false)
   const hasMore = options.length > initialCount
@@ -29,7 +31,7 @@ export function VisualOptionGrid<T extends string>({
 
   return (
     <div>
-      <div className="grid grid-cols-4 gap-2 lg:grid-cols-3">
+      <div className={`grid gap-2 ${columns === 2 ? 'grid-cols-2' : 'grid-cols-4 lg:grid-cols-3'}`}>
         {visible.map((option) => {
           const isSelected = selected.includes(option)
           return (
@@ -42,7 +44,7 @@ export function VisualOptionGrid<T extends string>({
                 'flex flex-col items-center gap-1.5 border px-1 text-center transition-colors',
                 photoTiles ? 'pt-1 pb-2.5' : 'py-2.5',
                 isSelected
-                  ? 'border-gold bg-gold/5'
+                  ? 'border-gold-foreground bg-gold/20'
                   : 'border-border/70 hover:border-foreground/40',
               ].join(' ')}
             >

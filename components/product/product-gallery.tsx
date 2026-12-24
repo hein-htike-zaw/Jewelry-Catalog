@@ -16,6 +16,9 @@ export function ProductGallery({
   isBracelet = false,
   stickyLinkGallery = false,
   uniformLinkGallery = false,
+  squareGallery = false,
+  plainCaption = false,
+  galleryReferenceNote,
   linkCaption,
   showClassicHoopSizes = false,
   initialPreview,
@@ -27,6 +30,9 @@ export function ProductGallery({
   isBracelet?: boolean
   stickyLinkGallery?: boolean
   uniformLinkGallery?: boolean
+  squareGallery?: boolean
+  plainCaption?: boolean
+  galleryReferenceNote?: string
   linkCaption?: string
   showClassicHoopSizes?: boolean
   initialPreview?: GalleryPreview
@@ -38,7 +44,7 @@ export function ProductGallery({
   const [showSizeRender, setShowSizeRender] = useState(false)
   const [hasOrbited, setHasOrbited] = useState(false)
   const [readyRenderId, setReadyRenderId] = useState<string>()
-  const containImages = uniformLinkGallery || isBracelet || Boolean(initialPreview)
+  const containImages = uniformLinkGallery || squareGallery || isBracelet || Boolean(initialPreview)
   const selection = selectedState?.variant
   const sizeView = selectedState?.hasSizeSelection ? selectedState.sizeView : undefined
   const sizeGuide = selectedState?.sizeGuide
@@ -47,7 +53,7 @@ export function ProductGallery({
   const formattedLinkCaption = uniformLinkGallery && selection?.karat
     ? linkCaption?.replace(/\b(?:10K|14K) Gold\b/, `${selection.karat} Gold`)
     : linkCaption
-  const referenceNote = selection?.referenceNote ?? sizeGuide?.referenceNote ??
+  const referenceNote = selection?.referenceNote ?? sizeGuide?.referenceNote ?? galleryReferenceNote ??
     (stickyLinkGallery && selection && !hasVariantImage ? 'Design reference photo.' : undefined)
   const overviewLabel = sizeGuide?.inquiryOnly ? 'display photo' : 'width assortment comparison'
   const variantDescription = selection ? [selection.construction, `${selection.color} Gold`, selection.finish === 'Two-Tone' ? selection.finish : undefined, selection.cut, selection.surface === 'Pavé' ? 'Pavé gold finish' : undefined, !uniformLinkGallery && selection.profile ? `${selection.profile} profile` : undefined].filter(Boolean).join(' · ') : ''
@@ -164,7 +170,7 @@ export function ProductGallery({
 
       <div className="min-w-0 flex-1">
         <div
-          className={`relative ${uniformLinkGallery || (hasSizeGuide && !isBracelet) ? 'aspect-[4/5]' : 'aspect-square'} ${stickyLinkGallery ? 'rounded-t-lg lg:max-h-[calc(100svh-11.5rem)]' : ''} flex-1 overflow-hidden border border-border/70 bg-card [@media(hover:hover)_and_(pointer:fine)]:cursor-zoom-in`}
+          className={`relative ${!squareGallery && (uniformLinkGallery || (hasSizeGuide && !isBracelet)) ? 'aspect-[4/5]' : 'aspect-square'} ${stickyLinkGallery ? `${squareGallery ? '' : 'rounded-t-lg'} lg:max-h-[calc(100svh-11.5rem)]` : ''} flex-1 overflow-hidden border border-border/70 bg-card [@media(hover:hover)_and_(pointer:fine)]:cursor-zoom-in`}
           onPointerMove={moveZoom}
           onPointerLeave={() => setZoom(null)}
           onPointerCancel={() => setZoom(null)}
@@ -246,7 +252,7 @@ export function ProductGallery({
           )}
         </div>
         {linkCaption && (
-          <div className="rounded-b-lg bg-accent/65 px-3 py-3 text-center text-xs text-foreground">
+          <div className={`${plainCaption ? '' : 'rounded-b-lg bg-accent/65'} px-3 py-3 text-center text-xs text-foreground`}>
             <p>{sizeView && activeIndex === 0 ? sizeDescription : formattedLinkCaption}</p>
             {uniformLinkGallery && (referenceNote || sizeGuide?.approximate) && (
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground" aria-live="polite">{referenceNote ?? 'Approximate visual size guide.'}</p>

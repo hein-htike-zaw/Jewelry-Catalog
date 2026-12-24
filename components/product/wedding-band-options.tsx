@@ -137,13 +137,12 @@ export function WeddingBandOptions({ product, initialBand, specifications, karat
         {colors.length > 0 && (
           <div>
             <p className="mb-3 text-xs tracking-luxe text-muted-foreground uppercase">Color</p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-start gap-3">
               {colors.map((option) => (
                 <MetalSwatch key={option} color={option} label={`${option} Gold`} selected={color === option}
                   onClick={colors.length > 1 ? () => changeColor(option) : undefined} />
               ))}
             </div>
-            <p className="mt-3 text-sm text-foreground">{color} Gold</p>
           </div>
         )}
         {widths.length > 0 && (

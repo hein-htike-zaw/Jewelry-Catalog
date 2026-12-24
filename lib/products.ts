@@ -185,6 +185,8 @@ export interface Product {
   goldCategory?: string
   /** Exact style shown on the product card image badge, e.g. "Rope" or "Miami Cuban". */
   style?: string
+  /** Multiple applicable ring styles, editable independently of the main category. */
+  ringStyleTags?: string[]
   weight: string
   /** Fixed public catalog price in USD. Omit for quote-only products. */
   publicPriceUsd?: number
@@ -194,6 +196,7 @@ export interface Product {
   image: string
   gallery?: string[]
   galleryCaptions?: Record<string, string>
+  galleryReferenceNote?: string
   galleryCloseups?: Record<string, { x: number; y: number; scale: number }>
   description: string
   /** Catalog-only assortment presentation; sizes are shared across the pictured widths. */
@@ -207,6 +210,8 @@ export interface Product {
   specs: { label: string; value: string }[]
   /** Standard lengths this style is stocked in, e.g. ['16"', '18"', '20"']. Only some product types (chains) use this. */
   lengths?: string[]
+  /** Numbered bangle sizes as offered in the catalog. */
+  bangleSizes?: number[]
   sizes?: ProductSize[]
   pendantSizes?: PendantSize[]
   sizeGuide?: ProductSizeGuide
@@ -385,7 +390,7 @@ export const subcategoriesByType: Partial<Record<ProductType, string[]>> = {
 
 /** Catalog structure for Gold; categories may be populated as stock is added. */
 export const goldSubcategoriesByType: Partial<Record<ProductType, string[]>> = {
-  Rings: ["Men's", "Women's", 'Fancy', 'Engagement', 'Wedding Bands', 'Trio Rings'],
+  Rings: ["Men's", "Women's", 'Fancy', 'Engagement', 'Wedding Bands', 'Trio Sets'],
   Chains: ['Assorted', 'Fancy'],
   Bracelets: ['Assorted', 'Fancy', 'Evil Eyes', 'ID', 'Child ID', 'Bangles'],
   Pendants: ['Crosses', 'Saints', 'Jesus Faces', 'Virgin Mary', 'Angels', 'Religious Medals', 'Initials & Names', 'Zodiac', 'Hearts', 'Animals', 'Symbols & Charms', 'Coins & Medallions'],
@@ -488,6 +493,7 @@ const goldWeddingBands: Product[] = [
     description,
     specs: [
       { label: 'Band profile', value: style },
+      { label: 'Stone material', value: 'Plain Gold (No Stones)' },
       { label: 'Availability', value: 'By inquiry' },
     ],
     weddingBandPreviews,
@@ -504,11 +510,12 @@ function goldRingImageSlug(slug: string) {
 }
 
 const mensGoldRings: Product[] = [
-  { slug: 'mens-cuban-link-ring', name: 'Cuban Link Ring', style: 'Cuban Link',
-    description: 'Broad Cuban links alternate between polished yellow-gold faces and curved rows of clear accents.' },
+  { slug: 'mens-cuban-link-ring', name: 'Cuban Link Ring', style: 'Cuban Link', karat: '10K',
+    ringSizeUs: 10, weight: '7.8 g', stone: 'Cubic zirconia (CZ)',
+    description: 'Broad Cuban links alternate between polished gold surfaces and sparkling accents.' },
   { slug: 'mens-pave-cuban-link-ring', name: 'Pavé Cuban Link Ring', style: 'Cuban Link',
     description: 'Wide interlocking links feature rows of pavé-style clear accents framed by polished yellow-gold edges.' },
-  { slug: 'mens-lion-head-ring', name: 'Lion Head Ring', style: 'Lion Head',
+  { slug: 'mens-lion-head-ring', name: 'Lion Head Ring', style: 'Lion Head', karat: '10K',
     description: 'A forward-facing lion and sculpted mane form a raised face above a polished shank.' },
   { slug: 'mens-black-medallion-lion-ring', name: 'Black Medallion Lion Head Ring', style: 'Lion Head',
     description: 'A contrasting lion relief sits on a black round medallion framed by a patterned gold rim.' },
@@ -530,26 +537,29 @@ const mensGoldRings: Product[] = [
     description: 'An all-gold profile portrait features a carved feather fan and a smoothly tapered shank.' },
   { slug: 'mens-roulette-ring', name: 'Roulette Ring', style: 'Casino',
     description: 'A round roulette motif in red, black, and green is framed by a row of clear accents.' },
-  { slug: 'mens-geometric-signet-ring', name: 'Geometric Signet Ring', style: 'Signet',
+  { slug: 'mens-geometric-signet-ring', name: 'Geometric Signet Ring', style: 'Signet', karat: '10K',
     description: 'A square signet face pairs a geometric lattice with clear accents and a polished tapered shank.' },
   { slug: 'mens-pharaoh-head-ring', name: 'Pharaoh Head Ring', style: 'Pharaoh Head',
     description: 'A sculpted pharaoh portrait is framed by a striped headdress with rows of clear accents.' },
-].map(({ slug, name, style, description }) => {
+].map(({ slug, name, style, description, karat = '14K', ringSizeUs, weight = 'By inquiry', stone }) => {
   const image = `/images/products/${goldRingImageSlug(slug)}-ivory-display.webp`
   return {
     slug,
     name,
     collection: 'Gold',
+    karat: karat as Karat,
     type: 'Rings',
     subcategory: "Men's",
     style,
     goldColor: 'Yellow',
-    weight: 'By inquiry',
+    ringSizeUs,
+    weight,
     image,
     gallery: [image],
     description,
     specs: [
       { label: 'Style', value: style },
+      ...(stone ? [{ label: 'Stone material', value: stone }] : []),
       { label: 'Availability', value: 'By inquiry' },
     ],
     quoteByEmail: true,
@@ -557,62 +567,120 @@ const mensGoldRings: Product[] = [
 })
 
 const goldCzEngagementRings: Product[] = [
-  { design: 'round-solitaire', name: 'Round CZ Solitaire Engagement Ring', style: 'Solitaire', setting: 'Six prong',
+  { design: 'round-solitaire', name: 'Round CZ Solitaire Engagement Ring', style: 'Solitaire', tags: ['Solitaire'], shape: 'Round', setting: 'Six prong', karat: '10K',
     description: 'A round brilliant cubic zirconia sits in a six-prong setting on a polished yellow gold band.' },
-  { design: 'oval-pave', name: 'Oval CZ Pavé Engagement Ring', style: 'Pavé', setting: 'Prong',
+  { design: 'oval-pave', name: 'Oval CZ Pavé Engagement Ring', style: 'Pavé', tags: ['Solitaire', 'Accents'], shape: 'Oval', setting: 'Prong',
     description: 'An oval cubic zirconia is framed by pavé shoulders on a slim yellow gold band.' },
-  { design: 'emerald-bezel', name: 'Emerald-Cut CZ Bezel Engagement Ring', style: 'Solitaire', setting: 'Bezel',
+  { design: 'emerald-bezel', name: 'Emerald-Cut CZ Bezel Engagement Ring', style: 'Solitaire', tags: ['Solitaire'], shape: 'Emerald', setting: 'Bezel',
     description: 'A polished yellow gold bezel frames an emerald-cut cubic zirconia.' },
-  { design: 'pear-halo', name: 'Pear CZ Halo Engagement Ring', style: 'Halo', setting: 'Prong',
+  { design: 'pear-halo', name: 'Pear CZ Halo Engagement Ring', style: 'Halo', tags: ['Halo'], shape: 'Pear', setting: 'Prong', karat: '10K',
     description: 'A halo of round cubic zirconia follows the outline of a pear-shaped center stone on a smooth yellow gold band.' },
-  { design: 'cushion-three-stone', name: 'Cushion CZ Three-Stone Engagement Ring', style: 'Three Stone', setting: 'Prong',
+  { design: 'cushion-three-stone', name: 'Cushion CZ Three-Stone Engagement Ring', style: 'Three Stone', tags: ['Three Stone'], shape: 'Cushion', setting: 'Prong',
     description: 'Tapered baguette cubic zirconia flank the cushion-cut center in a polished yellow gold setting.' },
-  { design: 'radiant-split-shank', name: 'Radiant CZ Split-Shank Engagement Ring', style: 'Split Shank', setting: 'Prong',
+  { design: 'radiant-split-shank', name: 'Radiant CZ Split-Shank Engagement Ring', style: 'Split Shank', tags: ['Split Shank', 'Accents'], shape: 'Radiant', setting: 'Prong',
     description: 'An elongated radiant-cut cubic zirconia sits above a yellow gold split shank with pavé shoulders.' },
-].map(({ design, name, style, setting, description }) => {
+].map(({ design, name, style, tags, shape, setting, description, karat = '14K' }) => {
   const slug = `gold-cz-engagement-${design}`
   const image = `/images/products/${slug}.png`
   return {
     slug,
     name,
     collection: 'Gold',
-    karat: '14K',
+    karat: karat as Karat,
     type: 'Rings',
     subcategory: 'Engagement',
     ringType: 'Engagement',
     goldColor: 'Yellow',
     style,
+    ringStyleTags: tags,
+    diamondShape: shape as DiamondShape,
+    settingType: setting === 'Bezel' ? 'Bezel' : 'Prong',
     weight: 'By inquiry',
     image,
     gallery: [image],
     description,
     specs: [
-      { label: 'Metal', value: '14K Yellow Gold' },
+      { label: 'Metal', value: `${karat} Yellow Gold` },
       { label: 'Stone', value: 'Cubic zirconia (CZ)' },
       { label: 'Setting', value: setting },
+      { label: 'Stone shape', value: shape },
+    ],
+  }
+})
+
+const goldGemstoneRings: Product[] = [
+  { key: 'ruby', name: 'Oval Ruby Solitaire Ring', stone: 'Ruby', shape: 'Oval', setting: 'Prong', style: 'Solitaire', karat: '10K',
+    description: 'An oval red ruby in a four-prong setting on a polished yellow gold band.' },
+  { key: 'emerald', name: 'Emerald Bezel Ring', stone: 'Emerald', shape: 'Emerald', setting: 'Bezel', style: 'Solitaire',
+    description: 'A rectangular emerald-cut green gemstone framed by a smooth yellow gold bezel.' },
+  { key: 'sapphire', name: 'Cushion Sapphire Three-Stone Ring', stone: 'Sapphire', shape: 'Cushion', setting: 'Prong', style: 'Three Stone',
+    description: 'A cushion-cut blue sapphire flanked by two round cubic zirconia accents on a polished yellow gold band.', accents: 'Cubic zirconia (CZ)' },
+].map(({ key, name, stone, shape, setting, style, description, accents, karat = '14K' }) => {
+  const slug = `gold-gemstone-${key}`
+  const image = `/images/products/${slug}-front.png`
+  return {
+    slug, name, collection: 'Gold', karat: karat as Karat, type: 'Rings', subcategory: 'Fancy',
+    goldColor: 'Yellow', style, ringStyleTags: ['Gemstone'],
+    diamondShape: shape as DiamondShape, settingType: setting as SettingType,
+    weight: 'By inquiry', image,
+    gallery: [image, `/images/products/${slug}-three-quarter.png`, `/images/products/${slug}-side.png`],
+    galleryReferenceNote: 'Design reference photo. Gemstone origin, size and weight subject to confirmation.',
+    description,
+    specs: [
+      { label: 'Metal', value: `${karat} Yellow Gold` },
+      { label: 'Stone material', value: stone },
+      { label: 'Stone shape', value: shape },
+      { label: 'Setting', value: setting },
+      ...(accents ? [{ label: 'Accent stones', value: accents }] : []),
+    ],
+  }
+})
+
+const goldMotifRings: Product[] = [
+  { key: 'polished-infinity', name: 'Polished Infinity Ring', style: 'Infinity', karat: '10K', stone: 'Plain Gold (No Stones)',
+    description: 'Two open loops form a polished infinity symbol on a slim yellow gold band.' },
+  { key: 'pave-infinity', name: 'Pavé Infinity Ring', style: 'Infinity', karat: '14K', stone: 'Cubic zirconia (CZ)',
+    description: 'Clear pavé accents trace one side of an open infinity motif in polished yellow gold.' },
+  { key: 'open-heart', name: 'Open Heart Ring', style: 'Heart', karat: '10K', stone: 'Plain Gold (No Stones)',
+    description: 'An open heart outline sits at the center of a slim polished yellow gold band.' },
+  { key: 'cz-heart', name: 'Heart-Cut CZ Bezel Ring', style: 'Heart', karat: '14K', stone: 'Cubic zirconia (CZ)',
+    description: 'A smooth yellow gold bezel frames a heart-cut cubic zirconia.' },
+].map(({ key, name, style, karat, stone, description }) => {
+  const slug = `gold-fancy-${key}`
+  const image = `/images/products/${slug}-front.webp`
+  return {
+    slug, name, collection: 'Gold', karat: karat as Karat, type: 'Rings', subcategory: 'Fancy',
+    goldColor: 'Yellow', style,
+    weight: 'By inquiry', image,
+    gallery: [image, `/images/products/${slug}-three-quarter.webp`, `/images/products/${slug}-side.webp`],
+    galleryReferenceNote: 'Design reference photo.',
+    description,
+    specs: [
+      { label: 'Metal', value: `${karat} Yellow Gold` },
+      { label: 'Stone material', value: stone },
     ],
   }
 })
 
 const goldTrioRings: Product[] = [
-  { design: 'solitaire', name: 'Round CZ Solitaire Trio Set', style: 'Solitaire',
+  { design: 'solitaire', name: 'Round CZ Solitaire Trio Set', style: 'Solitaire', tags: ['Solitaire'], shape: 'Round', setting: 'Prong',
     description: 'A six-prong round CZ engagement ring with a slim polished wedding band and a wider domed band.' },
-  { design: 'oval', name: 'Oval CZ Pavé Trio Set', style: 'Pavé',
+  { design: 'oval', name: 'Oval CZ Pavé Trio Set', style: 'Pavé', tags: ['Solitaire', 'Accents', 'Pavé'], shape: 'Oval',
     description: 'An oval CZ engagement ring with pavé shoulders, a matching pavé band, and a wider beveled band.' },
-  { design: 'bezel', name: 'Emerald-Cut CZ Bezel Trio Set', style: 'Bezel',
+  { design: 'bezel', name: 'Emerald-Cut CZ Bezel Trio Set', style: 'Bezel', tags: ['Solitaire', 'Bezel'], shape: 'Emerald', setting: 'Bezel',
     description: 'An emerald-cut CZ engagement ring in a polished bezel, paired with a slim contour band and a wider flat band.' },
-  { design: 'halo', name: 'Pear CZ Halo Trio Set', style: 'Halo',
+  { design: 'halo', name: 'Pear CZ Halo Trio Set', style: 'Halo', shape: 'Pear',
     description: 'A pear-shaped CZ halo engagement ring with a slim chevron band and a wider polished band.' },
-  { design: 'cushion', name: 'Cushion CZ Three-Stone Trio Set', style: 'Three Stone',
+  { design: 'cushion', name: 'Cushion CZ Three-Stone Trio Set', style: 'Three Stone', shape: 'Cushion',
     description: 'A cushion-cut CZ engagement ring with tapered baguette accents, a slim polished band, and a wider grooved band.' },
-  { design: 'radiant', name: 'Radiant CZ Split-Shank Trio Set', style: 'Split Shank',
+  { design: 'radiant', name: 'Radiant CZ Split-Shank Trio Set', style: 'Split Shank', tags: ['Split Shank', 'Accents', 'Pavé'], shape: 'Radiant',
     description: 'A radiant-cut CZ engagement ring with split pavé shoulders, a curved pavé band, and a wider smooth band.' },
-  { design: 'vintage', name: 'Vintage CZ Milgrain Trio Set', style: 'Vintage',
+  { design: 'vintage', name: 'Vintage CZ Milgrain Trio Set', style: 'Vintage', shape: 'Round',
     description: 'A round CZ engagement ring with scalloped detailing, paired with two milgrain wedding bands.' },
-  { design: 'crossover', name: 'Round CZ Crossover Trio Set', style: 'Crossover',
+  { design: 'crossover', name: 'Round CZ Crossover Trio Set', style: 'Crossover', tags: ['Crossover', 'Accents'], shape: 'Round',
     description: 'A round CZ engagement ring pairs with two wide wedding bands with sweeping rows of clear accents.',
     coverSuffix: '-v2', alternateViews: ['stacked'] },
-].map(({ design, name, style, description, coverSuffix = '', alternateViews = [] }) => {
+].map(({ design, name, style, tags, shape, setting, description, coverSuffix = '', alternateViews = [] }) => {
   const slug = `gold-trio-ring-${design}`
   const image = `/images/products/${slug}${coverSuffix}.png`
   return {
@@ -621,9 +689,12 @@ const goldTrioRings: Product[] = [
     collection: 'Gold',
     karat: '14K',
     type: 'Rings',
-    subcategory: 'Trio Rings',
+    subcategory: 'Trio Sets',
     goldColor: 'Yellow',
     style,
+    ringStyleTags: tags ?? [style],
+    diamondShape: shape as DiamondShape,
+    settingType: setting as SettingType | undefined,
     weight: 'By inquiry',
     image,
     gallery: [image, ...alternateViews.map((view) => `/images/products/${slug}-${view}.png`)],
@@ -631,6 +702,8 @@ const goldTrioRings: Product[] = [
     specs: [
       { label: 'Metal', value: '14K Yellow Gold' },
       { label: 'Stone', value: 'Cubic zirconia (CZ)' },
+      { label: 'Stone shape', value: shape },
+      ...(setting ? [{ label: 'Setting', value: setting }] : []),
       { label: 'Set includes', value: 'Engagement ring and two wedding bands' },
     ],
   }
@@ -849,20 +922,30 @@ export const products: Product[] = [
     weight: 'Varies by size & construction',
     image: '/images/products/cuban-curb-solid-regular-yellow.webp',
     gallery: ['/images/products/cuban-curb-solid-regular-yellow.webp'],
+    galleryCaptions: {
+      '/images/products/cuban-curb-solid-yellow-flat-reference.png': 'Link close-up',
+      '/images/products/cuban-curb-solid-white-flat-reference.png': 'Link close-up',
+      '/images/products/cuban-curb-solid-pave-link-detail.png': 'Pavé link close-up',
+    },
+    galleryCloseups: {
+      '/images/products/cuban-curb-solid-yellow-flat-reference.png': { x: 50, y: 88, scale: 3 },
+      '/images/products/cuban-curb-solid-white-flat-reference.png': { x: 50, y: 88, scale: 3 },
+      '/images/products/cuban-curb-solid-pave-link-detail.png': { x: 50, y: 65, scale: 3 },
+    },
     description: 'Elongated interlocking links define this Cuban curb chain.',
     specs: [
       { label: 'Metal', value: '14K Gold' },
       { label: 'Construction', value: 'Solid or Hollow' },
       { label: 'Gold finishes', value: 'Regular or Pavé (no stones)' },
       { label: 'Pavé pattern', value: 'Small white-toned link faces; polished yellow gold elsewhere' },
-      { label: 'Two-tone', value: 'Yellow / White, solid regular only' },
+      { label: 'Gold colors', value: 'Yellow and White in solid regular; Yellow in hollow and pavé' },
       { label: 'Sizes & weight', value: 'Confirmed with wholesale quote' },
     ],
     diamondType: 'None',
     variants: [
-      { id: 'cuban-curb-solid-regular-yellow', construction: 'Solid', surface: 'Regular', color: 'Yellow', finish: 'Plain', image: '/images/products/cuban-curb-solid-regular-yellow.webp' },
-      { id: 'cuban-curb-solid-regular-two-tone', construction: 'Solid', surface: 'Regular', color: 'Yellow', finish: 'Two-Tone', image: '/images/products/cuban-curb-solid-regular-two-tone.webp' },
-      { id: 'cuban-curb-solid-pave-yellow', construction: 'Solid', surface: 'Pavé', color: 'Yellow', finish: 'Plain', image: '/images/products/cuban-curb-solid-pave-localized.webp' },
+      { id: 'cuban-curb-solid-regular-yellow', construction: 'Solid', surface: 'Regular', color: 'Yellow', finish: 'Plain', image: '/images/products/cuban-curb-solid-regular-yellow.webp', gallery: ['/images/products/cuban-curb-solid-yellow-flat-reference.png'] },
+      { id: 'cuban-curb-solid-regular-white', construction: 'Solid', surface: 'Regular', color: 'White', finish: 'Plain', image: '/images/products/cuban-curb-solid-white-assortment-reference.png', gallery: ['/images/products/cuban-curb-solid-white-flat-reference.png'], referenceNote: 'White Gold design reference. Selected dimensions are shown for reference.' },
+      { id: 'cuban-curb-solid-pave-yellow', construction: 'Solid', surface: 'Pavé', color: 'Yellow', finish: 'Plain', image: '/images/products/cuban-curb-solid-pave-assortment-reference.png', gallery: ['/images/products/cuban-curb-solid-pave-link-detail.png'] },
       { id: 'cuban-curb-hollow-regular-yellow', construction: 'Hollow', surface: 'Regular', color: 'Yellow', finish: 'Plain', image: '/images/products/cuban-curb-hollow-regular-yellow.webp' },
       { id: 'cuban-curb-hollow-pave-yellow', construction: 'Hollow', surface: 'Pavé', color: 'Yellow', finish: 'Plain', image: '/images/products/cuban-curb-hollow-pave-localized.webp' },
     ],
@@ -922,6 +1005,16 @@ export const products: Product[] = [
     weight: 'Varies by size',
     image: '/images/products/box-link-hollow-yellow.webp',
     gallery: ['/images/products/box-link-hollow-yellow.webp'],
+    galleryCaptions: {
+      '/images/products/box-link-hollow-yellow.webp': 'Link close-up',
+      '/images/products/box-link-hollow-white.webp': 'Link close-up',
+      '/images/products/box-link-hollow-rose.webp': 'Link close-up',
+    },
+    galleryCloseups: {
+      '/images/products/box-link-hollow-yellow.webp': { x: 50, y: 88, scale: 3.5 },
+      '/images/products/box-link-hollow-white.webp': { x: 50, y: 88, scale: 3.5 },
+      '/images/products/box-link-hollow-rose.webp': { x: 50, y: 88, scale: 3.5 },
+    },
     description: 'Articulated geometric links define this box chain, known in the showroom as the David Yurman-style chain.',
     specs: [
       { label: 'Metal', value: '14K Gold' },
@@ -1012,6 +1105,8 @@ export const products: Product[] = [
       francoIdBraceletImage,
       francoIdBraceletOverview,
     ],
+    galleryCaptions: { [francoIdBraceletImage]: 'Engraving plate close-up' },
+    galleryCloseups: { [francoIdBraceletImage]: { x: 50, y: 66, scale: 2.3 } },
     showLengthAssortment: true,
     description:
       'A 14K ID bracelet with a smooth, engravable plate. Offered solid or hollow, in plain or two-tone yellow gold.',
@@ -1040,6 +1135,8 @@ export const products: Product[] = [
       francoChildIdBraceletImage,
       francoChildIdBraceletOverview,
     ],
+    galleryCaptions: { [francoChildIdBraceletImage]: 'Engraving plate close-up' },
+    galleryCloseups: { [francoChildIdBraceletImage]: { x: 50, y: 68, scale: 3 } },
     showLengthAssortment: true,
     description:
       'A 14K Franco-link ID bracelet sized for children, with a smooth, engravable plate. Offered solid or hollow, in plain or two-tone yellow gold.',
@@ -1075,10 +1172,10 @@ export const products: Product[] = [
       '/images/products/gold-evil-eye-bracelet-14k-catalog.webp': { x: 50, y: 68, scale: 3.1 },
     },
     description:
-      'A 14K gold bracelet with an evil eye charm, on a delicate chain. A fast-moving fancy piece for retail counters.',
+      'A delicate 14K yellow gold bracelet featuring a blue evil eye charm.',
     specs: [
       { label: 'Metal', value: '14K Yellow Gold' },
-      { label: 'Length', value: '8"' },
+      { label: 'Length', value: '7.5"' },
       { label: 'Clasp', value: 'Lobster' },
       { label: 'Finish', value: 'High polish' },
     ],
@@ -1113,7 +1210,6 @@ export const products: Product[] = [
         construction: 'Solid',
         color: 'White',
         finish: 'Plain',
-        referenceNote: 'Yellow Gold design reference for the White Gold selection.',
       },
       { id: 'miami-cuban-bracelet-14k-hollow-yellow', karat: '14K', construction: 'Hollow', color: 'Yellow', finish: 'Plain' },
     ],
@@ -1185,17 +1281,22 @@ export const products: Product[] = [
   },
   {
     slug: 'bangle-bracelet',
-    picturedGoldColor: 'Yellow',
     name: 'Hinged Bangle',
     collection: 'Gold',
+    karat: '14K',
     type: 'Bracelets',
     subcategory: 'Regular',
     goldCategory: 'Bangles',
     style: 'Bangles',
+    bangleSizes: [15, 16, 17, 18, 19],
     weight: 'By inquiry',
     image: '/images/products/bangle-bracelet-ivory-display.webp',
+    gallery: ['/images/products/bangle-bracelet-ivory-display.webp', '/images/products/bangle-bracelet-hinge-reference.webp'],
+    galleryCaptions: { '/images/products/bangle-bracelet-hinge-reference.webp': 'Hinge close-up' },
+    galleryCloseups: { '/images/products/bangle-bracelet-hinge-reference.webp': { x: 76, y: 29, scale: 3.2 } },
     description: 'A polished, domed silhouette with a discreet hinge.',
     specs: [
+      { label: 'Metal', value: '14K Yellow Gold' },
       { label: 'Opening', value: 'Hinged' },
       { label: 'Inner dimensions', value: 'By inquiry' },
       { label: 'Band width', value: 'By inquiry' },
@@ -1311,6 +1412,7 @@ export const products: Product[] = [
     specs: [
       { label: 'Metal', value: '14K Yellow Gold' },
       { label: 'Width', value: '2 mm' },
+      { label: 'Stone material', value: 'Plain Gold (No Stones)' },
       { label: 'Sizing', value: 'US 4 – 9' },
       { label: 'Finish', value: 'High polish' },
     ],
@@ -1331,11 +1433,14 @@ export const products: Product[] = [
     specs: [
       { label: 'Metal', value: '14K Yellow Gold' },
       { label: 'Face', value: '14 mm freeform' },
+      { label: 'Stone material', value: 'Plain Gold (No Stones)' },
       { label: 'Sizing', value: 'US 6 – 12' },
       { label: 'Finish', value: 'Textured, brushed' },
     ],
   },
   ...goldCzEngagementRings,
+  ...goldGemstoneRings,
+  ...goldMotifRings,
   ...goldTrioRings,
   ...mensGoldRings,
   ...goldWeddingBands,
@@ -2180,7 +2285,7 @@ for (const product of products) {
 
   const gallery = product.gallery ?? [product.image]
   const alternateViews = [
-    ...(gallery.length === 1 ? [product.subcategory === 'Trio Rings' ? 'stacked' : 'three-quarter'] : []),
+    ...(gallery.length === 1 ? [product.subcategory === 'Trio Sets' ? 'stacked' : 'three-quarter'] : []),
     'side',
   ]
   product.gallery = [
@@ -2235,22 +2340,25 @@ for (const product of products) {
   const variants: ProductVariant[] = product.variants ?? [{ construction: 'Solid', color: 'Yellow', finish: 'Plain', image: product.image }]
   product.variants = variants.map((variant, index) => {
     const key = chainGalleryVariantKey(product, variant)
-    const overviewImage = index === 0 && limestoneChainOverviews.has(product.slug)
+    const revisedCurbOverview = product.slug === 'cuban-curb-chain-14k' && variant.construction === 'Solid' && (variant.color === 'White' || variant.surface === 'Pavé')
+    const designReferenceOnly = product.slug === 'cuban-curb-chain-14k' && variant.color === 'White'
+    const overviewImage = revisedCurbOverview && variant.image ? variant.image : index === 0 && limestoneChainOverviews.has(product.slug)
       ? ivoryChainOverviews[product.slug] ?? `/images/products/${product.slug}-limestone-catalog.png`
       : `/images/products/${key}-neck-assortment${chainOverviewVersions.has(key) ? '-v2' : ''}.webp`
     return {
       ...variant,
       id: variant.id ?? key,
       image: overviewImage,
-      gallery: [overviewImage],
+      gallery: [overviewImage, ...(product.slug === 'cuban-curb-chain-14k' ? variant.gallery ?? [] : []), ...(box && variant.image ? [variant.image] : [])],
       imageFit: 'contain',
       sizeGuide: {
         approximate: true,
         overviewImage,
+        ...(designReferenceOnly ? { referenceNote: variant.referenceNote } : {}),
         views: widths.flatMap((widthMm) => lengths.map((lengthInches) => ({
           widthMm,
           lengthInches,
-          image: key === 'rope-solid-regular-yellow-plain' && widthMm === 3 && lengthInches === 20
+          image: designReferenceOnly ? overviewImage : key === 'rope-solid-regular-yellow-plain' && widthMm === 3 && lengthInches === 20
             ? '/images/products/rope-solid-regular-yellow-3mm-20in-guide.webp'
             : `/images/products/${key}-${widthMm}mm-${lengthInches}in-guide.webp`,
         }))),
@@ -2336,10 +2444,21 @@ for (const product of products) {
     }))),
   }
   if (product.slug === 'cuban-bracelet') {
-    product.sizeGuide.referenceNote = 'Design reference photo. Selected dimensions are shown for reference.'
-    product.sizeGuide.views = product.sizeGuide.views.map((view) => ({ ...view, image: product.image }))
     const sizeGuide = product.sizeGuide
-    product.variants = product.variants?.map((variant) => ({ ...variant, sizeGuide }))
+    const sizeViews = (color: MetalColor) => sizeGuide.views.map((view) => ({
+      ...view, image: `/images/products/miami-cuban-bracelet-${color.toLowerCase()}-${view.widthMm}mm-${view.lengthInches}in-reference.png`,
+    }))
+    product.sizeGuide = { ...sizeGuide, views: sizeViews('Yellow') }
+    product.variants = product.variants?.map((variant) => {
+      const overviewImage = variant.color === 'White' ? '/images/products/miami-cuban-bracelet-white-assortment-reference.png' : product.image
+      return {
+        ...variant,
+        image: overviewImage,
+        gallery: variant.color === 'White' ? [overviewImage] : product.gallery,
+        referenceNote: 'Visual size reference. Karat and internal construction are not shown.',
+        sizeGuide: { ...sizeGuide, overviewImage, views: sizeViews(variant.color) },
+      }
+    })
   }
   if (product.goldCategory === 'ID' || product.goldCategory === 'Child ID') {
     const plainGuide = product.sizeGuide
@@ -2375,8 +2494,19 @@ export function getProduct(slug: string) {
 }
 
 export function getRelated(product: Product, limit = 3) {
+  const category = product.collection === 'Gold' ? product.goldCategory ?? product.subcategory : product.ringType ?? product.subcategory
+  const style = product.style ?? product.designStyle ?? product.bandStyle
+  const tags = product.ringStyleTags?.length ? product.ringStyleTags : style ? [style] : []
+
+  const relevance = (candidate: Product) => {
+    const candidateCategory = candidate.collection === 'Gold' ? candidate.goldCategory ?? candidate.subcategory : candidate.ringType ?? candidate.subcategory
+    const candidateStyle = candidate.style ?? candidate.designStyle ?? candidate.bandStyle
+    const candidateTags = candidate.ringStyleTags?.length ? candidate.ringStyleTags : candidateStyle ? [candidateStyle] : []
+    return (category && candidateCategory === category ? 2 : 0) + (candidateTags.some(tag => tags.includes(tag)) ? 1 : 0)
+  }
+
   return products
-    .filter((p) => p.slug !== product.slug && p.collection === product.collection)
-    .concat(products.filter((p) => p.collection !== product.collection))
+    .filter((p) => p.slug !== product.slug && p.collection === product.collection && p.type === product.type)
+    .sort((a, b) => relevance(b) - relevance(a))
     .slice(0, limit)
 }
