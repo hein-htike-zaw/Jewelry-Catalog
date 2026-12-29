@@ -46,11 +46,8 @@ const goldStylesByCategory: Record<string, string[]> = {
   Engagement: ['Solitaire', 'Halo', 'Three Stone', 'Accents', 'Split Shank'],
   'Trio Sets': ['Solitaire', 'Pavé', 'Bezel', 'Halo', 'Three Stone', 'Split Shank', 'Vintage'],
   'Wedding Bands': ['Classic Domed', 'Flat', 'Beveled Edge', 'Milgrain'],
-  Crosses: ['Flared Cross', 'Beveled Cross', 'Plain Cross', 'Crucifix'],
   Saints: ['Saint Michael', 'Saint Christopher', 'Saint Benedict', 'Saint Anthony'],
   'Religious Medals': ['Hamsa', 'Star of David'],
-  Animals: ['Elephant', 'Butterfly'],
-  'Jesus Faces': ['Jesus Head', 'Sculpted Relief'],
   Hoops: ['Classic Hoops', 'Diamond-Cut Hoops', 'Bamboo Hoops', 'Iced CZ Hoops'],
   Huggies: ['Plain Huggies', 'CZ Huggies', 'Gemstone Huggies'],
   'Drops & Dangles': ['Plain Drops', 'CZ Drops', 'Charm Dangles'],
@@ -187,7 +184,10 @@ function catalogConfigurations(product: Product): { attributes: CatalogAttribute
       variant,
     }))
   }
-  const colors = goldRingColors(product).filter((color) => !isGoldRing || color === 'Yellow' || color === 'White')
+  const twoTonePendant = isGoldPendant && product.specs.some(({ label, value }) =>
+    label === 'Metal color' && value === 'Two-Tone',
+  )
+  const colors = twoTonePendant ? ['Two-Tone'] : goldRingColors(product).filter((color) => !isGoldRing || color === 'Yellow' || color === 'White')
   return colors.length ? colors.map((color) => ({ attributes: { ...attributes, color } })) : [{ attributes }]
 }
 
@@ -203,8 +203,8 @@ const goldRingHeadings: Record<string, string> = {
 
 const goldPendantHeadings: Record<string, string> = {
   Crosses: 'Gold Cross Pendants',
-  Saints: 'Gold Saint Medals',
   'Jesus Faces': 'Gold Jesus Face Pendants',
+  Saints: 'Gold Saint Medals',
   'Virgin Mary': 'Gold Virgin Mary Pendants',
   Angels: 'Gold Angel Pendants',
   'Religious Medals': 'Gold Religious Medals',
@@ -279,7 +279,8 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
       return image ? [{ type, image }] : []
     })
     : []
-  const styleProducts = hasTextCategories && hasSelectedCategory
+  const showPendantStyles = subcategory === 'Saints' || subcategory === 'Religious Medals'
+  const styleProducts = hasTextCategories && hasSelectedCategory && (!isGoldPendants || showPendantStyles)
     ? products.filter((product) => product.collection === collection && product.type === activeType && productCategory(product) === subcategory)
     : []
   const styleImages = new Map<string, string>()
@@ -379,7 +380,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     (key !== 'shape' && key !== 'setting') || (attributes[key]?.length ?? 0) > 0,
   )
   const showFilterDrawer = !isFullShowroom && !showGoldCategories && (
-    drawerGroups.some(({ options }) => options.length > 1) || rangeGroups.length > 0 ||
+    drawerGroups.some(({ options }) => options.length > 1 || (isGoldPendants && options.length > 0)) || rangeGroups.length > 0 ||
     (collection === 'All' && (collectionOptions.length > 1 || drawerCollection !== null)) ||
     (!activeType && (typeOptions.length > 1 || drawerType !== null))
   )
@@ -547,7 +548,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
   const renderAttribute = (group: typeof availableGroups[number]) => {
     const { key, title, options, format, visual, photoTiles, columns } = group
     const selected = allowedAttributes[key] ?? []
-    if (options.length < 2 && !selected.length) return null
+    if (options.length < 2 && !selected.length && !isGoldPendants) return null
     const onToggle = (value: string) => changeAttribute(key, value)
     if (visual) return (
       <FilterGroup key={key} title={title} count={selected.length}>

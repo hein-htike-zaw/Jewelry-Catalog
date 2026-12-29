@@ -147,7 +147,7 @@ export function ProductSpecifications({ product, rows, karat, isGoldHoop = false
       length && (isGoldChain
         ? `${selection?.lengthInches}″`
         : `${length} ${selection?.sizeGuide?.lengthLabel?.toLowerCase() ?? 'length'}`),
-      pendant && `${pendant.heightMm} mm height`,
+      pendant?.heightMm != null && `${pendant.heightMm} mm height`,
       hoop && `${hoop.thicknessMm} mm tube thickness`,
       hoop && `${hoop.diameterMm} mm outside diameter`,
     ].filter(Boolean) as string[],

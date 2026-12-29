@@ -28,7 +28,7 @@ test('showroom and every collection render products without horizontal viewport 
 test('ring, pendant, earring and Lab Diamond category navigation stays visible', async ({ page }) => {
   for (const [collection, type, category, style] of [
     ['Gold', 'Rings', 'Engagement', 'Solitaire'],
-    ['Gold', 'Pendants', 'Crosses', 'Plain Cross'],
+    ['Gold', 'Pendants', 'Saints', 'Saint Michael'],
     ['Gold', 'Earrings', 'Hoops', 'Classic Hoops'],
     ['Lab Diamond', 'Rings', 'Wedding Band', 'Half Eternity'],
   ]) {
@@ -91,35 +91,125 @@ test('multi-select filters and search remain independent of the selected categor
   await expect(page.locator('#catalog-results h3')).toHaveText('Franco Chain')
 })
 
-test('Plain Cross size, reference image, specifications and quote stay synchronized', async ({ page }) => {
+test('two-tone Jesus Face pendant size cards update weight and preserve the side view', async ({ page }) => {
+  for (const [slug, mediumWeight, largeWeight] of [
+    ['gold-pendant-jesus-two-tone', '4.7g', '6.1g'],
+    ['gold-pendant-jesus-two-tone-cz', '5.0g', '6.5g'],
+  ]) {
+    await page.goto(`/product/${slug}`)
+    const cards = page.getByRole('region', { name: 'Pendant size' })
+    await expect(cards.getByRole('button', { pressed: true })).toHaveText(`Medium${mediumWeight}`)
+    const details = page.getByRole('region', { name: 'Product details' })
+    await expect(details.locator('dt')).toHaveText(['Karat', 'Metal Color', 'Weight'])
+    await expect(details.locator('dt:text-is("Weight") + dd')).toHaveText(mediumWeight)
+    await cards.getByRole('button', { name: /Large/ }).click()
+    await expect(details.locator('dt:text-is("Weight") + dd')).toHaveText(largeWeight)
+    await page.getByRole('button', { name: 'Side view reference', exact: true }).click()
+    await expect(page.locator('main img[src*="side-reference"]').last()).toBeVisible()
+    await page.getByRole('button', { name: 'Request Wholesale Quote' }).click()
+    await expect(page.getByRole('dialog')).toContainText(`Large · ${largeWeight}`)
+  }
+})
+
+test('Plain Cross uses fixed pendant details with a compact weight', async ({ page }) => {
   await page.goto('/product/gold-pendant-plain-cross')
-  const compare = page.getByRole('region', { name: 'Compare sizes' })
-  await expect(compare.getByRole('button', { name: /Medium/ })).toHaveAttribute('aria-pressed', 'true')
-  await compare.getByRole('button', { name: /Large/ }).click()
-  await expect(page.getByRole('button', { name: 'Large', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText('Large · Scaled design reference')).toBeVisible()
   const details = page.getByRole('region', { name: 'Product details' })
-  await expect(details.getByText('30 mm high · 18 mm wide')).toBeVisible()
-  await expect(details.getByText('2.8 g', { exact: true })).toBeVisible()
+  await expect(details.locator('dt')).toHaveText(['Karat', 'Metal Color', 'Weight'])
+  await expect(details.locator('dt:text-is("Weight") + dd')).toHaveText('2.0g')
+  await expect(page.getByRole('group', { name: 'Pendant size' })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Compare sizes' })).toHaveCount(0)
   await expectImage(page, 'main')
   await page.getByRole('button', { name: 'Request Wholesale Quote' }).click()
   const quote = page.getByRole('dialog', { name: 'Plain Cross Pendant' })
-  await expect(quote.getByText(/Large · 30 × 18 mm · 2.8 g/)).toBeVisible()
+  await expect(quote).not.toContainText(/Small|Medium|Large|reference weight/)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Request Wholesale Quote' })).toBeFocused()
 })
 
-test('legacy Jesus Head pendants leave size and weight unselected', async ({ page }) => {
-  for (const slug of ['gold-pendant-jesus-head-sculpted', 'gold-pendant-jesus-head-framed']) {
+test('legacy Jesus Head pendants show weights without selecting a size', async ({ page }) => {
+  for (const [slug, weight] of [
+    ['gold-pendant-jesus-head-sculpted', '3.8g'],
+    ['gold-pendant-jesus-head-framed', '4.5g'],
+  ]) {
     await page.goto(`/product/${slug}`)
     const details = page.getByRole('region', { name: 'Product details' })
-    await expect(details.locator('dt:text-is("Dimensions") + dd')).toHaveText('By inquiry')
-    await expect(details.locator('dt:text-is("Weight") + dd')).toHaveText('Varies by size')
+    await expect(details.getByText('Dimensions', { exact: true })).toHaveCount(0)
+    await expect(details.locator('dt:text-is("Weight") + dd')).toHaveText(weight)
+    await expect(details).not.toContainText(/varies by|20 mm|2\.5 g|3\.0 g/i)
     await expect(page.getByRole('group', { name: 'Pendant size' })).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Compare sizes' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Request Wholesale Quote' }).click()
     await expect(page.getByRole('dialog')).not.toContainText(/20 mm|2\.5 g|3\.0 g/)
   }
+})
+
+test('Crosses opens the product grid and Sunburst is reachable under Symbols & Charms', async ({ page }) => {
+  await page.goto(catalog('Gold', 'Pendants'))
+  const categories = page.getByRole('navigation', { name: 'Gold pendant categories' })
+  await categories.getByRole('button', { name: 'Crosses', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Gold Cross Pendants' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Pendant style' })).toHaveCount(0)
+  await expect(page.locator('#catalog-results').getByRole('heading', { name: 'Plain Cross Pendant' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Filters/ })).toBeVisible()
+  const search = page.getByRole('searchbox', { name: 'Search catalog' })
+  await search.fill('Crucifix')
+  await expect(page.locator('#catalog-results h3')).toHaveText('Crucifix Pendant')
+  await search.clear()
+  await categories.getByRole('button', { name: 'Symbols & Charms', exact: true }).click()
+  await page.locator('#catalog-results').getByRole('link', { name: /Sunburst Medallion Pendant/ }).click()
+  const breadcrumb = page.getByRole('navigation', { name: 'Catalog breadcrumb' })
+  await breadcrumb.getByRole('link', { name: 'Symbols & Charms' }).click()
+  await expect(page.locator('#catalog-results').getByRole('heading', { name: 'Sunburst Medallion Pendant' })).toBeVisible()
+})
+
+test('fixed pendant details show karat, color and recorded weight', async ({ page }) => {
+  await page.goto('/product/cross-pendant-14k')
+  const details = page.getByRole('region', { name: 'Product details' })
+  await expect(details.locator('dt:text-is("Weight") + dd')).toHaveText('4.8g')
+  await expect(details.locator('dt')).toHaveText(['Karat', 'Metal Color', 'Weight'])
+  await expect(details).not.toContainText(/Dimensions|28 mm|18 mm|varies by|chain not included/i)
+})
+
+test('Jesus Faces opens its product grid without a nested style row', async ({ page }) => {
+  await page.goto(catalog('Gold', 'Pendants'))
+  const categories = page.getByRole('navigation', { name: 'Gold pendant categories' })
+  await categories.getByRole('button', { name: 'Jesus Faces', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Gold Jesus Face Pendants' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Pendant style' })).toHaveCount(0)
+  await expect(page.locator('#catalog-results').getByRole('heading', { name: 'Two-Tone Jesus Face Pendant', exact: true })).toBeVisible()
+  await expect(page.locator('#catalog-results').getByRole('heading', { name: 'Two-Tone CZ Jesus Face Pendant', exact: true })).toBeVisible()
+  await page.locator('#catalog-results').getByRole('link', { name: /Sculpted Jesus Head Pendant/ }).click()
+  const breadcrumb = page.getByRole('navigation', { name: 'Catalog breadcrumb' })
+  await expect(breadcrumb.getByRole('link', { name: 'Pendants', exact: true })).toBeVisible()
+  await breadcrumb.getByRole('link', { name: 'Jesus Faces', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Gold Jesus Face Pendants' })).toBeVisible()
+})
+
+test('Gold Pendants uses recorded karat, color and stone options in the shared drawer', async ({ page }) => {
+  await page.goto(catalog('Gold', 'Pendants', 'Jesus Faces'))
+  await page.getByRole('button', { name: /^Filters/ }).click()
+  const drawer = page.getByRole('dialog', { name: 'Catalog filters' })
+  await expect(drawer.getByRole('button', { name: '14K', exact: true })).toBeVisible()
+  await expect(drawer.getByRole('button', { name: '10K', exact: true })).toBeVisible()
+  await drawer.getByRole('button', { name: 'Two-Tone', exact: true }).click()
+  await drawer.getByRole('button', { name: 'Cubic zirconia (CZ)', exact: true }).click()
+  await drawer.getByRole('button', { name: /Show Results \(1\)/ }).click()
+  await expect(page.locator('#catalog-results h3')).toHaveText('Two-Tone CZ Jesus Face Pendant')
+})
+
+test('Gold Pendants 10K filter finds the new Jesus Face and Cross designs', async ({ page }) => {
+  await page.goto(catalog('Gold', 'Pendants'))
+  await page.getByRole('button', { name: /^Filters/ }).click()
+  const drawer = page.getByRole('dialog', { name: 'Catalog filters' })
+  await drawer.getByRole('button', { name: '10K', exact: true }).click()
+  await drawer.getByRole('button', { name: /Show Results \(2\)/ }).click()
+  const results = page.locator('#catalog-results')
+  await expect(results.getByRole('heading', { name: '10K Classic Jesus Face Pendant' })).toBeVisible()
+  await expect(results.getByRole('heading', { name: '10K Polished Cross Pendant' })).toBeVisible()
+  await results.getByRole('link', { name: /10K Classic Jesus Face Pendant/ }).click()
+  const details = page.getByRole('region', { name: 'Product details' })
+  await expect(details.locator('dt:text-is("Karat") + dd')).toHaveText('10K Gold')
+  await expectImage(page, 'main')
 })
 
 test('fixed detail pages use recorded specification rows and keep their product images', async ({ page }) => {
