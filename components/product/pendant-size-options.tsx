@@ -2,7 +2,6 @@
 
 import Image from 'next/image'
 import { useProductVariant } from '@/components/product/product-variant-context'
-import { ToggleRow } from '@/components/product/toggle-row'
 import { catalogPhotoSource } from '@/lib/catalog-photo'
 import type { PendantSize } from '@/lib/products'
 
@@ -11,18 +10,7 @@ export function PendantSizeOptions({ sizes }: { sizes: PendantSize[] }) {
   const selected = selection?.pendantSize
 
   return (
-    <div className="mt-8 space-y-5 border-t border-border/70 pt-6">
-      <ToggleRow label="Pendant size" options={sizes.map(({ label }) => label ?? '')}
-        value={selected?.label ?? ''}
-        onChange={(value) => {
-          const size = sizes.find(({ label }) => value === label)
-          if (size) selection?.setPendantSize(size)
-        }} />
-      {selected && <p aria-live="polite" className="rounded-md bg-gold/15 px-4 py-3 text-sm">
-        Selected: <span className="font-medium">{selected.label} · {pendantWeightLabel(selected)}</span>
-      </p>}
-      <section aria-label="Compare sizes">
-        <h2 className="mb-3 font-serif text-2xl">Compare Sizes</h2>
+      <section aria-label="Pendant size" className="mt-6">
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {sizes.map((size) => {
             const photo = size.referenceImage ?? size.gallery?.[0]
@@ -30,21 +18,17 @@ export function PendantSizeOptions({ sizes }: { sizes: PendantSize[] }) {
               <button key={size.id} type="button" aria-pressed={size.id === selected?.id}
                 onClick={() => selection?.setPendantSize(size)}
                 className="min-w-0 rounded-md border border-border bg-card p-1.5 text-center transition-colors hover:border-gold-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-foreground aria-pressed:border-gold-foreground aria-pressed:bg-gold/15 sm:p-2">
-                {photo && <span className="relative block aspect-square overflow-hidden rounded-sm bg-background">
+                <span className="block font-serif text-lg font-medium">{size.label}</span>
+                {photo && <span className="relative mt-1 block aspect-square overflow-hidden rounded-sm bg-background">
                   <Image src={catalogPhotoSource(photo)} alt="" fill sizes="(min-width: 1024px) 170px, 28vw"
                     className="object-contain" style={{ transform: `scale(${size.referenceScale ?? 1})`, transformOrigin: 'center bottom' }} />
                 </span>}
-                <span className="mt-2 block text-sm font-medium">{size.label}</span>
-                <span className="block text-xs text-muted-foreground">{pendantWeightLabel(size)}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{size.weight}</span>
               </button>
             )
           })}
         </div>
-        {sizes.some(({ mockMeasurements }) => mockMeasurements) && <p className="mt-3 text-xs text-muted-foreground">
-          Photos show relative size for reference. Confirm reference weights with your quote.
-        </p>}
       </section>
-    </div>
   )
 }
 
@@ -52,9 +36,7 @@ export function pendantWeightLabel(size: PendantSize) {
   return size.mockMeasurements ? `${size.weight} reference weight` : size.weight
 }
 
-export function PendantSizeValue({ field }: { field: 'height' | 'weight' | 'bailOpening' }) {
+export function PendantSizeWeight() {
   const size = useProductVariant()?.pendantSize
-  if (field === 'bailOpening') return size?.bailOpening ? <span aria-live="polite">{size.bailOpening}</span> : null
-  const value = size && (field === 'height' ? `${size.heightMm} mm` : pendantWeightLabel(size))
-  return <span aria-live="polite">{value ?? 'By inquiry'}</span>
+  return <span aria-live="polite">{size?.weight}</span>
 }

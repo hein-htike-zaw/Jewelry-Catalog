@@ -42,7 +42,7 @@ export interface ProductSize {
 export interface PendantSize {
   id?: string
   label?: string
-  heightMm: number
+  heightMm?: number
   weight: string
   widthMm?: number
   bailOpening?: string
@@ -225,6 +225,7 @@ export interface Product {
   sizes?: ProductSize[]
   pendantSizes?: PendantSize[]
   defaultPendantSizeId?: string
+  showPendantSizeCards?: boolean
   pendantDimensionImage?: string
   sizeGuide?: ProductSizeGuide
   /** Show the saved lengths with the catalog assortment image. */
@@ -405,7 +406,7 @@ export const goldSubcategoriesByType: Partial<Record<ProductType, string[]>> = {
   Rings: ["Men's", "Women's", 'Fancy', 'Engagement', 'Wedding Bands', 'Trio Sets'],
   Chains: ['Assorted', 'Fancy'],
   Bracelets: ['Assorted', 'Fancy', 'Evil Eyes', 'ID', 'Child ID', 'Bangles'],
-  Pendants: ['Crosses', 'Saints', 'Jesus Faces', 'Virgin Mary', 'Angels', 'Religious Medals', 'Initials & Names', 'Zodiac', 'Hearts', 'Animals', 'Symbols & Charms'],
+  Pendants: ['Crosses', 'Jesus Faces', 'Saints', 'Virgin Mary', 'Angels', 'Religious Medals', 'Initials & Names', 'Zodiac', 'Hearts', 'Animals', 'Symbols & Charms'],
   Earrings: ['Hoops', 'Huggies', 'Drops & Dangles'],
 }
 
@@ -782,6 +783,78 @@ const plainCrossSizeOptions: PendantSize[] = [
   referenceImage: '/images/products/gold-pendant-plain-cross-ivory.webp',
   referenceScale: size.heightMm / 30,
   mockMeasurements: true,
+}))
+
+const twoToneJesusReferences: Product[] = [
+  {
+    slug: 'gold-pendant-jesus-two-tone',
+    name: 'Two-Tone Jesus Face Pendant',
+    image: '/images/products/gold-pendant-jesus-two-tone-reference.png',
+    sideImage: '/images/products/gold-pendant-jesus-two-tone-side-reference.png',
+    description: 'A sculpted Jesus portrait with a yellow-tone face and contrasting white-tone crown and bail.',
+    sizeWeights: ['3.4g', '4.7g', '6.1g'],
+    stoneMaterial: 'Plain Gold (No Stones)',
+  },
+  {
+    slug: 'gold-pendant-jesus-two-tone-cz',
+    name: 'Two-Tone CZ Jesus Face Pendant',
+    image: '/images/products/gold-pendant-jesus-two-tone-cz-reference.png',
+    sideImage: '/images/products/gold-pendant-jesus-two-tone-cz-side-reference.png',
+    description: 'A two-tone Jesus face design with cubic zirconia accents along the crown and bail.',
+    sizeWeights: ['3.6g', '5.0g', '6.5g'],
+    stoneMaterial: 'Cubic zirconia (CZ)',
+  },
+].map(({ sizeWeights, sideImage, stoneMaterial, ...reference }) => ({
+  ...reference,
+  collection: 'Gold',
+  type: 'Pendants',
+  gallery: [reference.image, sideImage],
+  galleryCaptions: { [reference.image]: 'Front view reference', [sideImage]: 'Side view reference' },
+  goldCategory: 'Jesus Faces',
+  weight: 'By inquiry',
+  showPendantSizeCards: true,
+  karat: '14K',
+  defaultPendantSizeId: 'medium',
+  pendantSizes: ['Small', 'Medium', 'Large'].map((label, index) => ({
+    id: label.toLowerCase(),
+    label,
+    weight: sizeWeights[index],
+    referenceImage: reference.image,
+    referenceScale: [0.68, 0.84, 1][index],
+    mockMeasurements: true,
+  })),
+  specs: [{ label: 'Metal color', value: 'Two-Tone' }, { label: 'Stone material', value: stoneMaterial }],
+  galleryReferenceNote: 'Design reference. Confirm specifications and availability with your quote.',
+}))
+
+const tenKGoldPendantReferences: Product[] = [
+  {
+    slug: 'gold-pendant-jesus-face-10k',
+    name: '10K Classic Jesus Face Pendant',
+    goldCategory: 'Jesus Faces',
+    style: 'Sculpted Relief',
+    description: 'A sculpted portrait with swept hair, a crown of thorns, and a polished oval bail.',
+  },
+  {
+    slug: 'gold-pendant-beveled-cross-10k',
+    name: '10K Polished Cross Pendant',
+    goldCategory: 'Crosses',
+    style: 'Beveled Cross',
+    description: 'A polished yellow gold cross with beveled edges and softly squared tips.',
+  },
+].map((design) => ({
+  ...design,
+  collection: 'Gold',
+  type: 'Pendants',
+  karat: '10K',
+  goldColor: 'Yellow',
+  weight: 'By inquiry',
+  image: `/images/products/${design.slug}-reference.png`,
+  galleryReferenceNote: 'Design reference. Confirm specifications and availability with your quote.',
+  specs: [
+    { label: 'Metal', value: '10K Yellow Gold' },
+    { label: 'Stone material', value: 'Plain Gold (No Stones)' },
+  ],
 }))
 
 const goldPendants: Product[] = [
@@ -1472,6 +1545,8 @@ export const products: Product[] = [
   ...goldWeddingBands,
   ...goldPendants,
   ...sizedJesusPendants,
+  ...twoToneJesusReferences,
+  ...tenKGoldPendantReferences,
   ...goldEarrings,
   {
     slug: 'cross-pendant-14k',
@@ -1485,7 +1560,7 @@ export const products: Product[] = [
     image: '/images/products/cross-pendant-14k-ivory-catalog.webp',
     ...pendantGallery('cross-pendant-14k', '/images/products/cross-pendant-14k-ivory-catalog.webp', 'worn', true),
     description:
-      'A clean, beveled 14K gold cross pendant with a bright polished surface. Sold as pendant only; pair with any chain in the collection.',
+      'A clean, beveled 14K gold cross pendant with a bright polished surface.',
     specs: [
       { label: 'Metal', value: '14K Yellow Gold' },
       { label: 'Height', value: '28 mm' },
@@ -1525,7 +1600,7 @@ export const products: Product[] = [
     image: '/images/products/diamond-pendant-14k-ivory-catalog.webp',
     ...pendantGallery('diamond-pendant-14k', '/images/products/diamond-pendant-14k-ivory-catalog.webp'),
     description:
-      'A 14K gold pendant fully set with natural pavé diamonds. Sold as pendant only; a refined focal piece for layering.',
+      'A 14K gold pendant fully set with natural pavé diamonds.',
     specs: [
       { label: 'Metal', value: '14K Gold' },
       { label: 'Diamonds', value: '0.42 ctw, natural' },

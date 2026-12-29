@@ -29,7 +29,10 @@ export function ProductCard({
   const hasGoldFacts = product.collection === 'Gold' && (goldRing || product.type === 'Pendants')
   const ringMaterial = hasGoldFacts ? goldRingStoneMaterial(product) : undefined
   const ringColors = hasGoldFacts ? goldRingColors(product) : []
-  const metalFacts = [product.karat, ringColors.length ? `${ringColors.join(' / ')} Gold` : undefined,
+  const pendantSizeCount = product.showPendantSizeCards ? product.pendantSizes?.length ?? 0 : 0
+  const pendantSizeFacts = product.karat && pendantSizeCount > 1
+    ? `${product.karat} - ${pendantSizeCount} sizes available` : undefined
+  const metalFacts = pendantSizeFacts ?? [product.karat, ringColors.length ? `${ringColors.join(' / ')} Gold` : undefined,
     ringMaterial === 'Cubic zirconia (CZ)' ? 'CZ' : ringMaterial].filter(Boolean).join(' · ')
   const price = compactLink ? undefined : catalogPrice(product)
   const allConfigurations = compactLink ? publishedLinkConfigurations(product) : []
@@ -72,6 +75,7 @@ export function ProductCard({
     : undefined
   const variantImage = karatVariant?.gallery?.[0] ?? karatVariant?.image ?? karatVariant?.sizeGuide?.overviewImage
   const referencePhoto = karatVariant?.referenceNote || (karatVariant && !variantImage ? 'Design reference photo.' : undefined)
+    || (product.type === 'Pendants' && product.galleryReferenceNote ? 'Design reference photo.' : undefined)
   const imageSrc = catalogPhotoSource(variantImage ?? (product.image || '/placeholder.svg'))
   const imageSizes = '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
   const imageAlt = referencePhoto ? `${product.name} design reference`
@@ -165,7 +169,7 @@ export function ProductCard({
             {(product.sizeGuide || linkVariants.some((variant) => variant.sizeGuide)) && 'Size previews: '}{linkDimensions}
           </p>
         )}
-        {referencePhoto && <p className="mt-1.5 text-xs text-muted-foreground">{referencePhoto}</p>}
+        {referencePhoto && !pendantSizeFacts && <p className="mt-1.5 text-xs text-muted-foreground">{referencePhoto}</p>}
         {price && (
           <p className="mt-2 text-sm text-foreground">{price.label}</p>
         )}

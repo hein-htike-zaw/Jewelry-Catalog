@@ -76,10 +76,10 @@ export function ProductGallery({
   const displayImages = pendantSize?.dimensionImage
     ? [...new Set([...baseImages, pendantSize.dimensionImage])]
     : sizeImage ? [sizeImage, ...baseImages.filter((src) => src !== sizeImage)] : baseImages
-  const galleryKey = `${pendantSize?.heightMm ?? ''}:${hoopImage ?? galleryPreview?.image ?? selection?.id ?? selection?.image ?? images.join('|')}:${sizeView ? `${sizeView.widthMm}-${sizeView.lengthInches}` : 'overview'}:${selectedState?.selectionRevision ?? 0}`
+  const galleryKey = `${pendantSize?.id ?? pendantSize?.heightMm ?? ''}:${hoopImage ?? galleryPreview?.image ?? selection?.id ?? selection?.image ?? images.join('|')}:${sizeView ? `${sizeView.widthMm}-${sizeView.lengthInches}` : 'overview'}:${selectedState?.selectionRevision ?? 0}`
   if (active.key !== galleryKey) setActive({ key: galleryKey, index: 0 })
   const activeIndex = active.key === galleryKey ? Math.min(active.index, displayImages.length - 1) : 0
-  const pendantReferenceScale = activeIndex === 0 && pendantSize?.referenceImage ? pendantSize.referenceScale : undefined
+  const pendantReferenceScale = pendantSize?.referenceImage ? pendantSize.referenceScale : undefined
   const activePreview = activeIndex === 0 ? galleryPreview : undefined
   const ringOpening = activePreview?.ringOpening
   const render = activePreview?.render

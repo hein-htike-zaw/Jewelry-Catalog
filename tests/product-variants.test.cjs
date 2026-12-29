@@ -411,16 +411,24 @@ test('catalog scope changes retain supported combinations and discard incompatib
     { karat: ['10K', '14K'] });
 });
 
-test('Plain Cross is the only pendant with named size variants and defaults to Medium', () => {
+test('Plain Cross retains its internal size references', () => {
   const cross = product('gold-pendant-plain-cross');
-  const configurable = products.filter(item => item.type === 'Pendants' &&
-    (item.pendantSizes?.filter(size => size.id && size.label).length ?? 0) > 1);
-  assert.deepEqual(configurable.map(({ slug }) => slug), [cross.slug]);
+  assert.ok(!cross.showPendantSizeCards);
   assert.deepEqual(cross.pendantSizes.map(({ label }) => label), ['Small', 'Medium', 'Large']);
   assert.equal(cross.pendantSizes.find(({ id }) => id === cross.defaultPendantSizeId).label, 'Medium');
   for (const size of cross.pendantSizes) {
     assert.ok(size.mockMeasurements);
     assert.ok(fs.existsSync(path.join('public', size.referenceImage)));
     assert.equal(size.referenceScale, size.heightMm / cross.pendantSizes.at(-1).heightMm);
+  }
+});
+
+test('Only the two-tone Jesus Face pendants show size cards', () => {
+  const configurable = products.filter(({ showPendantSizeCards }) => showPendantSizeCards);
+  assert.deepEqual(configurable.map(({ slug }) => slug), ['gold-pendant-jesus-two-tone', 'gold-pendant-jesus-two-tone-cz']);
+  for (const pendant of configurable) {
+    assert.deepEqual(pendant.pendantSizes.map(({ label }) => label), ['Small', 'Medium', 'Large']);
+    assert.equal(pendant.defaultPendantSizeId, 'medium');
+    assert.ok(pendant.pendantSizes.every(({ heightMm }) => heightMm == null));
   }
 });
