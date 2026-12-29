@@ -73,9 +73,13 @@ export default async function ProductPage({
   const fixedBracelet = compactLink && isBracelet && !variants?.length && !product.sizeGuide && !product.sizes?.length && !product.lengths?.length && karat && fixedColor && fixedLength && weight
   const isGoldHoop = product.collection === 'Gold' && product.type === 'Earrings' && product.goldCategory === 'Hoops'
   const pendantSizes = product.pendantSizes
-  const hasPendantSizes = Boolean(pendantSizes?.length)
   const selectablePendantSizes = pendantSizes?.filter(({ id, label }) => id && label) ?? []
-  const initialPendantSize = pendantSizes?.find(({ id }) => id != null && id === product.defaultPendantSizeId) ?? pendantSizes?.[0]
+  const hasPendantSizeSelector = selectablePendantSizes.length > 1
+  const initialPendantSize = hasPendantSizeSelector
+    ? selectablePendantSizes.find(({ id }) => id === product.defaultPendantSizeId) ?? selectablePendantSizes[0]
+    : pendantSizes?.length === 1 ? pendantSizes[0] : undefined
+  const hasPendantSizes = Boolean(initialPendantSize)
+  const hasUnselectedPendantSizes = !hasPendantSizes && (pendantSizes?.length ?? 0) > 1
   const isWeddingBand = isRing && product.ringType === 'Wedding Band'
   const fixedDetail = !compactLink && !isGoldPendant && !isGoldHoop && !isWeddingBand &&
     !variants?.length && !product.sizeGuide && !product.sizes?.length && (product.lengths?.length ?? 0) <= 1 &&
@@ -176,18 +180,18 @@ export default async function ProductPage({
                   : weight ?? (product.weight === 'By inquiry' && referenceSpecs ? `${referenceSpecs.weightGrams.toFixed(1)} g` : product.weight)} />
               </div>}
 
-              {selectablePendantSizes.length > 1 && <PendantSizeOptions sizes={selectablePendantSizes} />}
+              {hasPendantSizeSelector && <PendantSizeOptions sizes={selectablePendantSizes} />}
               {isGoldPendant && (
                 <>
                   <FixedProductDetails serifValues rows={[
                     { label: 'Karat', value: karat ? `${karat} Gold` : undefined },
-                    { label: 'Weight', value: hasPendantSizes ? <PendantSizeValue field="weight" /> : weight },
-                    { label: 'Dimensions', value: hasPendantSizes ? <PendantSizeValue field="dimensions" /> : pendantDimensions },
+                    { label: 'Weight', value: hasPendantSizes ? <PendantSizeValue field="weight" /> : hasUnselectedPendantSizes ? 'Varies by size' : weight },
+                    { label: 'Dimensions', value: hasPendantSizes ? <PendantSizeValue field="dimensions" /> : hasUnselectedPendantSizes ? 'By inquiry' : pendantDimensions },
                     { label: 'Metal Color', value: pendantColors.length ? <FixedGoldColor colors={pendantColors} /> : pendantSpec('metal color', 'gold color') },
                     { label: 'Stone Material', value: pendantSpec('stone material', 'stone') },
                     { label: 'Style', value: product.style ?? pendantSpec('style') },
                     { label: 'Construction', value: pendantSpec('construction') },
-                    pendantSizes?.some(({ bailOpening }) => bailOpening)
+                    hasPendantSizes && pendantSizes?.some(({ bailOpening }) => bailOpening)
                       ? { label: 'Bail Opening', value: <PendantSizeValue field="bailOpening" /> }
                       : { label: pendantSpec('bail opening') ? 'Bail Opening' : 'Bail', value: pendantSpec('bail opening', 'bail') },
                     { label: 'SKU', value: recordedFact(product.sku) ?? pendantSpec('sku') },

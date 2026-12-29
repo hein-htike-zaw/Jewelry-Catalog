@@ -109,6 +109,19 @@ test('Plain Cross size, reference image, specifications and quote stay synchroni
   await expect(page.getByRole('button', { name: 'Request Wholesale Quote' })).toBeFocused()
 })
 
+test('legacy Jesus Head pendants leave size and weight unselected', async ({ page }) => {
+  for (const slug of ['gold-pendant-jesus-head-sculpted', 'gold-pendant-jesus-head-framed']) {
+    await page.goto(`/product/${slug}`)
+    const details = page.getByRole('region', { name: 'Product details' })
+    await expect(details.locator('dt:text-is("Dimensions") + dd')).toHaveText('By inquiry')
+    await expect(details.locator('dt:text-is("Weight") + dd')).toHaveText('Varies by size')
+    await expect(page.getByRole('group', { name: 'Pendant size' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Compare sizes' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Request Wholesale Quote' }).click()
+    await expect(page.getByRole('dialog')).not.toContainText(/20 mm|2\.5 g|3\.0 g/)
+  }
+})
+
 test('fixed detail pages use recorded specification rows and keep their product images', async ({ page }) => {
   for (const [collection, type] of [['Gold', 'Pendants'], ['Diamond', 'Earrings'], ['Lab Diamond', 'Rings'], ['Watches', 'Timepieces']]) {
     const product = products.find((item) => item.collection === collection && item.type === type &&
