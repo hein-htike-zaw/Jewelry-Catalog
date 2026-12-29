@@ -9,8 +9,6 @@ import type { PendantSize } from '@/lib/products'
 export function PendantSizeOptions({ sizes }: { sizes: PendantSize[] }) {
   const selection = useProductVariant()
   const selected = selection?.pendantSize
-  const dimensions = (size: PendantSize) => size.widthMm == null
-    ? `${size.heightMm} mm high` : `${size.heightMm} × ${size.widthMm} mm`
 
   return (
     <div className="mt-8 space-y-5 border-t border-border/70 pt-6">
@@ -21,7 +19,7 @@ export function PendantSizeOptions({ sizes }: { sizes: PendantSize[] }) {
           if (size) selection?.setPendantSize(size)
         }} />
       {selected && <p aria-live="polite" className="rounded-md bg-gold/15 px-4 py-3 text-sm">
-        Selected: <span className="font-medium">{selected.label} · {dimensions(selected)} · {selected.weight}</span>
+        Selected: <span className="font-medium">{selected.label} · {pendantWeightLabel(selected)}</span>
       </p>}
       <section aria-label="Compare sizes">
         <h2 className="mb-3 font-serif text-2xl">Compare Sizes</h2>
@@ -37,25 +35,26 @@ export function PendantSizeOptions({ sizes }: { sizes: PendantSize[] }) {
                     className="object-contain" style={{ transform: `scale(${size.referenceScale ?? 1})`, transformOrigin: 'center bottom' }} />
                 </span>}
                 <span className="mt-2 block text-sm font-medium">{size.label}</span>
-                <span className="block text-xs text-muted-foreground">{dimensions(size)}</span>
+                <span className="block text-xs text-muted-foreground">{pendantWeightLabel(size)}</span>
               </button>
             )
           })}
         </div>
         {sizes.some(({ mockMeasurements }) => mockMeasurements) && <p className="mt-3 text-xs text-muted-foreground">
-          Mock measurements and weights. The same design photo is scaled for comparison. Confirm exact dimensions and weight with your quote.
+          Photos show relative size for reference. Confirm reference weights with your quote.
         </p>}
       </section>
     </div>
   )
 }
 
-export function PendantSizeValue({ field }: { field: 'height' | 'weight' | 'dimensions' | 'bailOpening' }) {
+export function pendantWeightLabel(size: PendantSize) {
+  return size.mockMeasurements ? `${size.weight} reference weight` : size.weight
+}
+
+export function PendantSizeValue({ field }: { field: 'height' | 'weight' | 'bailOpening' }) {
   const size = useProductVariant()?.pendantSize
-  if (field === 'dimensions') return size ? <span aria-live="polite">
-    {size.heightMm} mm high{size.widthMm != null && ` · ${size.widthMm} mm wide`}
-  </span> : null
   if (field === 'bailOpening') return size?.bailOpening ? <span aria-live="polite">{size.bailOpening}</span> : null
-  const value = size && (field === 'height' ? `${size.heightMm} mm` : size.weight)
+  const value = size && (field === 'height' ? `${size.heightMm} mm` : pendantWeightLabel(size))
   return <span aria-live="polite">{value ?? 'By inquiry'}</span>
 }

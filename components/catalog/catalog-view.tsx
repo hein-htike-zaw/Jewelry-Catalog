@@ -46,11 +46,8 @@ const goldStylesByCategory: Record<string, string[]> = {
   Engagement: ['Solitaire', 'Halo', 'Three Stone', 'Accents', 'Split Shank'],
   'Trio Sets': ['Solitaire', 'Pavé', 'Bezel', 'Halo', 'Three Stone', 'Split Shank', 'Vintage'],
   'Wedding Bands': ['Classic Domed', 'Flat', 'Beveled Edge', 'Milgrain'],
-  Crosses: ['Flared Cross', 'Beveled Cross', 'Plain Cross', 'Crucifix'],
   Saints: ['Saint Michael', 'Saint Christopher', 'Saint Benedict', 'Saint Anthony'],
   'Religious Medals': ['Hamsa', 'Star of David'],
-  Animals: ['Elephant', 'Butterfly'],
-  'Jesus Faces': ['Jesus Head', 'Sculpted Relief'],
   Hoops: ['Classic Hoops', 'Diamond-Cut Hoops', 'Bamboo Hoops', 'Iced CZ Hoops'],
   Huggies: ['Plain Huggies', 'CZ Huggies', 'Gemstone Huggies'],
   'Drops & Dangles': ['Plain Drops', 'CZ Drops', 'Charm Dangles'],
@@ -279,7 +276,8 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
       return image ? [{ type, image }] : []
     })
     : []
-  const styleProducts = hasTextCategories && hasSelectedCategory
+  const showPendantStyles = subcategory === 'Saints' || subcategory === 'Religious Medals'
+  const styleProducts = hasTextCategories && hasSelectedCategory && (!isGoldPendants || showPendantStyles)
     ? products.filter((product) => product.collection === collection && product.type === activeType && productCategory(product) === subcategory)
     : []
   const styleImages = new Map<string, string>()

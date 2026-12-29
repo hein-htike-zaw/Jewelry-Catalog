@@ -4,6 +4,7 @@ import { useId, useRef, useState } from 'react'
 import { X, Check } from 'lucide-react'
 import type { Construction, Product, WeddingBandColor } from '@/lib/products'
 import { useProductVariant } from '@/components/product/product-variant-context'
+import { pendantWeightLabel } from '@/components/product/pendant-size-options'
 
 export function InquiryDialog({ product, ringRequest, includeHoopDimensions }: { product: Product; ringRequest?: { color: WeddingBandColor; construction?: Construction; widthMm?: number; sizeUs?: number }; includeHoopDimensions?: boolean }) {
   const [open, setOpen] = useState(false)
@@ -97,8 +98,7 @@ export function InquiryDialog({ product, ringRequest, includeHoopDimensions }: {
                 </h3>
                 {pendantSize && (
                   <p className="mt-2 text-sm text-muted-foreground">
-                    {[pendantSize.label, `${pendantSize.heightMm}${pendantSize.widthMm != null ? ` × ${pendantSize.widthMm}` : ''} mm`, pendantSize.weight].filter(Boolean).join(' · ')}
-                    {pendantSize.mockMeasurements && ' · Mock measurements and weight'}
+                    {[pendantSize.label, pendantWeightLabel(pendantSize)].filter(Boolean).join(' · ')}
                   </p>
                 )}
                 {hoop && (
@@ -138,9 +138,7 @@ export function InquiryDialog({ product, ringRequest, includeHoopDimensions }: {
                         ...(ringRequest?.widthMm != null ? [`Band width: ${ringRequest.widthMm} mm`] : []),
                         ...(ringRequest?.sizeUs != null ? [`US ring size: ${ringRequest.sizeUs}`] : []),
                         ...(pendantSize?.label ? [`Pendant size: ${pendantSize.label}`] : []),
-                        ...(pendantSize?.mockMeasurements ? ['Measurements and weight below are mock values. Please confirm.'] : []),
-                        ...(pendantSize ? [`Pendant height: ${pendantSize.heightMm} mm`, `Weight: ${pendantSize.weight}`] : []),
-                        ...(pendantSize?.widthMm != null ? [`Pendant width: ${pendantSize.widthMm} mm`] : []),
+                        ...(pendantSize ? [`Weight: ${pendantWeightLabel(pendantSize)}`] : []),
                         ...(pendantSize?.bailOpening ? [`Bail opening: ${pendantSize.bailOpening}`] : []),
                         ...(product.type === 'Pendants' && product.sku ? [`SKU: ${product.sku}`] : []),
                         ...(hoop ? [`Outside diameter: ${hoop.diameterMm} mm`, `Tube thickness: ${hoop.thicknessMm} mm`] : []),

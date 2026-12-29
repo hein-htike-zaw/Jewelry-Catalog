@@ -87,10 +87,6 @@ export default async function ProductPage({
   const compactDetail = compactLink || fixedDetail || isGoldPendant
   const detailColors = fixedDetail ? goldRingColors(product) : []
   const pendantSpec = (...labels: string[]) => recordedFact(product.specs.find(({ label }) => labels.includes(label.toLowerCase()))?.value)
-  const pendantDimensions = [
-    pendantSpec('height') && `${pendantSpec('height')} high`,
-    pendantSpec('width') && `${pendantSpec('width')} wide`,
-  ].filter(Boolean).join(' · ') || pendantSpec('dimensions')
   const pendantColors = isGoldPendant ? goldRingColors(product) : []
   const pendantOnly = /^pendant only$/i.test(pendantSpec('included', 'included items') ?? '') ||
     /sold as pendant only/i.test(product.description)
@@ -185,8 +181,7 @@ export default async function ProductPage({
                 <>
                   <FixedProductDetails serifValues rows={[
                     { label: 'Karat', value: karat ? `${karat} Gold` : undefined },
-                    { label: 'Weight', value: hasPendantSizes ? <PendantSizeValue field="weight" /> : hasUnselectedPendantSizes ? 'Varies by size' : weight },
-                    { label: 'Dimensions', value: hasPendantSizes ? <PendantSizeValue field="dimensions" /> : hasUnselectedPendantSizes ? 'By inquiry' : pendantDimensions },
+                    { label: 'Weight', value: hasPendantSizes ? <PendantSizeValue field="weight" /> : hasUnselectedPendantSizes ? 'By inquiry' : weight },
                     { label: 'Metal Color', value: pendantColors.length ? <FixedGoldColor colors={pendantColors} /> : pendantSpec('metal color', 'gold color') },
                     { label: 'Stone Material', value: pendantSpec('stone material', 'stone') },
                     { label: 'Style', value: product.style ?? pendantSpec('style') },

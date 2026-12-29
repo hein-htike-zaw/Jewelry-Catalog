@@ -827,7 +827,7 @@ const goldPendants: Product[] = [
     description: 'A polished elephant with a raised trunk and a finely engraved ear.' },
   { design: 'infinity', name: 'Infinity Pendant', category: 'Symbols & Charms', style: 'Infinity', weight: '1.8 g',
     description: 'A polished infinity loop with a gently twisted center.' },
-  { design: 'sunburst-medallion', name: 'Sunburst Medallion Pendant', category: 'Coins & Medallions', style: 'Sunburst', weight: '3.7 g',
+  { design: 'sunburst-medallion', name: 'Sunburst Medallion Pendant', category: 'Symbols & Charms', style: 'Sunburst', weight: '3.7 g',
     description: 'A round medallion with a raised sun, fine radiating lines, and a polished rim.' },
 ].map(({ design, name, category, style, description, weight, referenceViews }) => {
   const slug = `gold-pendant-${design}`
