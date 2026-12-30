@@ -1,6 +1,9 @@
 ﻿import { expect, test, type Page } from '@playwright/test'
 import { products } from '../lib/products'
 import { catalogPrice } from '../lib/catalog-price'
+import { catalogProductSubcategory, catalogScopeHref } from '../lib/catalog-navigation'
+import type { Product } from '../lib/products'
+import { writeFile } from 'node:fs/promises'
 
 function catalog(collection: string, type?: string, subcategory?: string) {
   const params = new URLSearchParams({ collection })
@@ -14,6 +17,119 @@ async function expectImage(page: Page, region: string) {
   await image.scrollIntoViewIfNeeded()
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
 }
+
+const catalogRoutes = new Map<string, Product[]>()
+for (const product of products) {
+  const { collection, type } = product
+  const subcategory = catalogProductSubcategory(product)
+  for (const href of new Set([
+    '/catalog', catalogScopeHref(collection),
+    catalogScopeHref('All', type), catalogScopeHref(collection, type),
+    ...(subcategory ? [catalogScopeHref(collection, type, subcategory)] : []),
+  ])) {
+    const records = catalogRoutes.get(href) ?? []
+    records.push(product)
+    catalogRoutes.set(href, records)
+  }
+}
+
+test('populated catalog route contract', async ({ page }, info) => {
+  test.setTimeout(180_000)
+  const before = process.env.CATALOG_AUDIT_PHASE === 'before'
+  const evidence = process.env.CATALOG_AUDIT_PHASE
+  const matrix: Record<string, Record<string, boolean | string>> = {}
+  const visualRoutes = [
+    catalogScopeHref('Gold', 'Rings', "Men's"),
+    catalogScopeHref('Gold', 'Pendants', 'Jesus Faces'),
+    catalogScopeHref('Diamond', 'Chains', 'Fancy'),
+    catalogScopeHref('Gold', 'Chains', 'Fancy'),
+  ]
+  for (const [href, records] of [...catalogRoutes].sort(([a], [b]) => a.localeCompare(b))) {
+    await page.goto(href)
+    const main = page.getByRole('main')
+    const breadcrumb = main.getByRole('navigation', { name: 'Catalog breadcrumb' })
+    const results = page.locator('#catalog-results')
+    const cards = results.getByRole('link')
+    const search = main.getByRole('searchbox', { name: 'Search catalog' })
+    const filters = main.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ })
+    const goldLanding = href === catalogScopeHref('Gold')
+    const toolbarException = href === '/catalog' || goldLanding
+    const category = new URL(href, 'http://catalog.local').searchParams.get('subcategory')
+    const nav = main.locator('nav button[aria-pressed=true]')
+    const active = category ? (await nav.allTextContents()).some((label) => label.trim() === category) : true
+    const count = main.getByText(new RegExp(`^${records.length} designs?$`))
+    const checks: Record<string, boolean | string> = matrix[href] = {
+      breadcrumb: await breadcrumb.locator('[aria-current=page]').count() === 1 &&
+        await breadcrumb.getByRole('link').count() === await breadcrumb.locator('a[href]').count(),
+      heading: await main.getByRole('heading', { level: 1 }).count() === 1,
+      navigation: active,
+      search: await search.isVisible(),
+      filters: toolbarException ? (goldLanding ? 'Karat quick filter' : 'Search only') : await filters.isVisible(),
+      drawer: toolbarException ? '—' : false,
+      reset: toolbarException ? '—' : false,
+      count: await count.isVisible(),
+      cards: await cards.count() === Math.min(records.length, 12),
+      images: await cards.first().locator('img').count() > 0 && await cards.first().locator('img').first().evaluate(
+        (img: HTMLImageElement) => img.decode().then(() => img.naturalWidth > 0, () => false),
+      ),
+      pagination: records.length <= 12 ? '—' : await main.getByRole('button', { name: 'Next', exact: true }).isVisible(),
+      empty: false,
+      pricing: true,
+      layout: await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    }
+    for (const card of await cards.all()) {
+      const url = await card.getAttribute('href')
+      const slug = url ? new URL(url, 'http://catalog.local').pathname.split('/').at(-1) : undefined
+      const product = records.find((item) => item.slug === slug)
+      const price = product && catalogPrice(product)
+      const labels = await card.getByText(/^(?:\$[\d,.]+|Price on request)$/).allTextContents()
+      checks.pricing &&= Boolean(product) && (price ? labels.length === 1 && labels[0] === price.label : labels.length === 0)
+    }
+    if (visualRoutes.includes(href)) {
+      const [headingBox, searchBox, cardsBox] = await Promise.all([
+        main.getByRole('heading', { level: 1 }).boundingBox(), search.boundingBox(), cards.first().boundingBox(),
+      ])
+      checks.layout &&= Boolean(headingBox && searchBox && cardsBox &&
+        headingBox.y < searchBox.y && searchBox.y + searchBox.height <= cardsBox.y)
+      if (evidence) await page.screenshot({ path: info.outputPath(`${evidence}-${visualRoutes.indexOf(href)}.png`), animations: 'disabled' })
+    }
+    if (await filters.isVisible() && await filters.isEnabled()) {
+      await filters.click()
+      const drawer = page.getByRole('dialog', { name: 'Catalog filters' })
+      const clear = drawer.getByRole('button', { name: 'Clear All', exact: true })
+      const chipOption = (await drawer.locator('button[aria-pressed=false]:enabled').all())[0]
+      const showResults = drawer.getByRole('button', { name: /Show Results/ })
+      checks.drawer = await showResults.isVisible()
+      checks.reset = await clear.isDisabled()
+      if (chipOption) {
+        await chipOption.click()
+        checks.reset = await clear.isEnabled() && await drawer.getByRole('button', { name: /^Remove / }).count() > 0
+        if (checks.reset) {
+          await clear.click()
+          checks.reset = await clear.isDisabled() && await count.isVisible()
+        }
+      }
+      await page.keyboard.press('Escape')
+      checks.drawer &&= !(await drawer.isVisible())
+      if (await drawer.isVisible()) await drawer.getByRole('button', { name: 'Close filters' }).click()
+    } else if (!toolbarException && await filters.isVisible()) {
+      const explained = await main.getByText('No filters are available for these designs.', { exact: true }).count() === 1
+      checks.filters = explained ? 'Disabled with explanation' : false
+      checks.drawer = checks.reset = '—'
+    }
+    await search.fill('no catalog match 93483')
+    checks.empty = await results.getByText('Nothing matches', { exact: true }).isVisible() &&
+      await main.getByText('0 designs', { exact: true }).isVisible()
+    await search.fill('')
+    checks.search &&= await count.isVisible()
+  }
+  const report = JSON.stringify(matrix, null, 2)
+  await writeFile(info.outputPath('catalog-route-matrix.json'), report)
+  if (!before) {
+    expect(Object.entries(matrix).flatMap(([href, checks]) =>
+      Object.entries(checks).filter(([, pass]) => pass === false).map(([name]) => `${href} — ${name}`))).toEqual([])
+  }
+})
 
 test('showroom and every collection render products without horizontal viewport overflow', async ({ page }) => {
   const paths = ['/catalog', ...new Set(products.map(({ collection }) => catalog(collection)))]
