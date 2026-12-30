@@ -55,6 +55,7 @@ export interface PendantSize {
 
 export interface ProductVariant {
   karat?: Karat
+  publicPriceUsd?: number
   /** A design photo may show a different karat or finish. */
   referenceNote?: string
   unconfirmedAppearance?: boolean
@@ -200,12 +201,15 @@ export interface Product {
   weight: string
   /** Fixed public catalog price in USD. Omit for quote-only products. */
   publicPriceUsd?: number
+  /** Catalog display amount pending a final public price. */
+  estimatedPriceUsd?: number
   /** Local preview price for testing the catalog filter. */
   demoPriceUsd?: number
   picturedGoldColor?: MetalColor
   image: string
   gallery?: string[]
   galleryCaptions?: Record<string, string>
+  galleryPortraitImages?: string[]
   galleryReferenceNote?: string
   galleryCloseups?: Record<string, { x: number; y: number; scale: number }>
   description: string
@@ -412,6 +416,7 @@ export const goldSubcategoriesByType: Partial<Record<ProductType, string[]>> = {
 
 /** Lab bracelets have their own groups; gold ID styles do not apply. */
 export const labDiamondBraceletCategories = ['Tennis', 'Fancy', 'Color Stones']
+export const naturalDiamondChainCategories = ['Tennis', 'Miami Cuban', 'Figaro', 'Fancy']
 
 export const figaroWidthsMm = [2, 3, 4, 5, 6]
 export const figaroLengthsInches = [16, 18, 20, 22, 24, 26]
@@ -979,7 +984,156 @@ const goldEarrings: Product[] = [
   }
 })
 
+const diamondTennisDesigns: {
+  color: MetalColor
+  length: number
+  caratWeight: number
+  estimatedPriceUsd: number
+  design?: { slug: string; label: string; description: string }
+}[] = [
+  { color: 'Yellow', length: 18, caratWeight: 5, estimatedPriceUsd: 3790 },
+  { color: 'White', length: 16, caratWeight: 3, estimatedPriceUsd: 2490 },
+  { color: 'Rose', length: 20, caratWeight: 7, estimatedPriceUsd: 5690 },
+  {
+    color: 'White', length: 17, caratWeight: 4, estimatedPriceUsd: 3490,
+    design: { slug: 'bezel', label: 'Bezel-Set', description: 'Round natural diamonds individually framed in polished white gold bezels.' },
+  },
+  {
+    color: 'Yellow', length: 19, caratWeight: 8, estimatedPriceUsd: 6890,
+    design: { slug: 'graduated', label: 'Graduated', description: 'Round natural diamonds gradually increase in size toward the center of this yellow gold chain.' },
+  },
+  {
+    color: 'Rose', length: 18, caratWeight: 6, estimatedPriceUsd: 4490,
+    design: { slug: 'round-and-baguette', label: 'Round & Baguette', description: 'Alternating round and baguette natural diamonds set in a single row of rose gold.' },
+  },
+]
+
+const naturalDiamondTennisChains = diamondTennisDesigns.map(({ color, length, caratWeight, estimatedPriceUsd, design }): Product => {
+  const slug = ['diamond-tennis-chain', design?.slug, color.toLowerCase(), 'gold'].filter(Boolean).join('-')
+  const image = `/images/products/${slug}-bust-reference.png`
+  const flatImage = design ? undefined : `/images/products/${slug}-reference.png`
+  const lifestyleImage = !design && color === 'White'
+    ? `/images/products/${slug}-lifestyle-reference.png`
+    : `/images/products/${slug}-on-model.webp`
+  return {
+    slug,
+    name: [`${color} Gold`, design?.label, 'Diamond Tennis Chain'].filter(Boolean).join(' '),
+    collection: 'Diamond',
+    type: 'Chains',
+    subcategory: 'Tennis',
+    style: 'Tennis',
+    goldColor: color,
+    totalCaratWeight: caratWeight,
+    estimatedPriceUsd,
+    weight: 'By inquiry',
+    image,
+    galleryPortraitImages: [image, lifestyleImage],
+    gallery: [image, lifestyleImage, flatImage].filter((photo): photo is string => photo != null),
+    galleryCaptions: {
+      [image]: 'Draped view',
+      [lifestyleImage]: 'On model',
+      ...(flatImage ? { [flatImage]: 'Flat view with clasp' } : {}),
+    },
+    description: design?.description ?? `A single row of round natural diamonds in ${color.toLowerCase()} gold.`,
+    specs: [
+      { label: 'Stone', value: 'Natural Diamond' },
+      { label: 'Length', value: `${length}″` },
+      { label: 'Total Carat Weight', value: `${caratWeight.toFixed(2)} ctw` },
+    ],
+  }
+})
+
+const naturalDiamondMiamiCubanChains: Product[] = ([
+  { color: 'White', length: 20, caratWeight: 6, estimatedPriceUsd: 6990 },
+  { color: 'Yellow', length: 22, caratWeight: 9, estimatedPriceUsd: 9790 },
+] satisfies { color: MetalColor; length: number; caratWeight: number; estimatedPriceUsd: number }[]).map(({ color, length, caratWeight, estimatedPriceUsd }): Product => {
+  const slug = `diamond-miami-cuban-chain-${color.toLowerCase()}-gold`
+  const image = `/images/products/${slug}-bust-reference.png`
+  const lifestyleImage = color === 'White'
+    ? `/images/products/${slug}-lifestyle-reference.png`
+    : `/images/products/${slug}-on-model.webp`
+  const gallery = [image, lifestyleImage]
+  return {
+    slug,
+    name: `14K ${color} Gold Diamond Miami Cuban Chain`,
+    collection: 'Diamond',
+    type: 'Chains',
+    subcategory: 'Miami Cuban',
+    style: 'Miami Cuban',
+    karat: '14K',
+    goldColor: color,
+    totalCaratWeight: caratWeight,
+    estimatedPriceUsd,
+    weight: 'By inquiry',
+    image,
+    gallery,
+    galleryPortraitImages: gallery,
+    galleryCaptions: {
+      [image]: 'Draped view',
+      [lifestyleImage]: 'On model',
+    },
+    description: `Broad, interlocking Miami Cuban links in 14K ${color.toLowerCase()} gold with pavé-set natural diamonds.`,
+    specs: [
+      { label: 'Stone', value: 'Natural Diamond' },
+      { label: 'Length', value: `${length}″` },
+      { label: 'Total Carat Weight', value: `${caratWeight.toFixed(2)} ctw` },
+    ],
+  }
+})
+
+const tenKDiamondChainDesigns: {
+  slug: string
+  framedImage?: boolean
+  name: string
+  category: 'Tennis' | 'Miami Cuban' | 'Fancy'
+  color?: MetalColor
+  twoTone?: string
+  description: string
+}[] = [
+  { slug: 'yellow-gold-tennis', name: 'Yellow Gold Diamond Tennis Chain', category: 'Tennis', color: 'Yellow', description: 'A slim yellow gold tennis chain with round diamonds in individual prong settings.' },
+  { slug: 'white-gold-tennis', name: 'White Gold Diamond Tennis Chain', category: 'Tennis', color: 'White', description: 'A fine white gold tennis chain with a continuous row of round diamonds.' },
+  { slug: 'white-gold-cuban', name: 'White Gold Diamond Miami Cuban Chain', category: 'Miami Cuban', color: 'White', description: 'Broad, interlocking white gold Miami Cuban links with pavé-set natural diamonds.' },
+  { slug: 'yellow-gold-paperclip', name: 'Yellow Gold Diamond Paperclip Chain', category: 'Fancy', color: 'Yellow', description: 'Elongated yellow gold links alternate between polished and diamond-set finishes.' },
+  { slug: 'white-gold-round-tennis', name: 'White Gold Round Diamond Tennis Chain', category: 'Tennis', color: 'White', description: 'Round diamonds in individual white gold settings form a pronounced single row.' },
+  { slug: 'yellow-gold-bezel-tennis', name: 'Yellow Gold Bezel Diamond Tennis Chain', category: 'Tennis', color: 'Yellow', description: 'A single row of round diamonds individually framed in polished yellow gold bezels.' },
+  { slug: 'rose-gold-clover-station', framedImage: true, name: 'Two-Tone Diamond Clover Station Chain', category: 'Fancy', twoTone: 'White & Rose Gold', description: 'A fine white gold chain with rose gold diamond clover stations.' },
+  { slug: 'yellow-gold-flower-station', name: 'Two-Tone Diamond Flower Station Chain', category: 'Fancy', twoTone: 'White & Yellow Gold', description: 'Yellow gold diamond flowers are spaced along a fine white gold chain.' },
+  { slug: 'rose-gold-heart-station', name: 'Two-Tone Diamond Heart Station Chain', category: 'Fancy', twoTone: 'White & Rose Gold', description: 'A fine white gold chain with rose gold diamond heart stations.' },
+]
+
+const tenKDiamondChains = tenKDiamondChainDesigns.map(({ slug: designSlug, framedImage, name, category, color, twoTone, description }): Product => {
+  const slug = `diamond-chain-10k-${designSlug}`
+  const image = `/images/products/${slug}${framedImage ? '-framed.webp' : '.png'}`
+  const lifestyleImage = `/images/products/${slug}-on-model.webp`
+  const gallery = [image, lifestyleImage]
+  return {
+    slug,
+    name: `10K ${name}`,
+    collection: 'Diamond',
+    type: 'Chains',
+    subcategory: category,
+    karat: '10K',
+    goldColor: color,
+    weight: 'By inquiry',
+    image,
+    gallery,
+    galleryPortraitImages: gallery,
+    galleryCaptions: {
+      [image]: 'Draped view',
+      [lifestyleImage]: 'On model',
+    },
+    description,
+    specs: [
+      { label: 'Stone', value: 'Natural Diamond' },
+      ...(twoTone ? [{ label: 'Metal Color', value: twoTone }] : []),
+    ],
+  }
+})
+
 export const products: Product[] = [
+  ...naturalDiamondTennisChains,
+  ...naturalDiamondMiamiCubanChains,
+  ...tenKDiamondChains,
   {
     slug: 'cuban-link-chain-14k',
     name: 'Miami Cuban Link Chain',

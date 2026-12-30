@@ -5,7 +5,7 @@ import { goldRingColors, goldRingStoneMaterial } from '@/lib/gold-ring-catalog'
 import type { Karat, Product, ProductSize } from '@/lib/products'
 import { publishedLinkConfigurations, usesGoldLinkTemplate } from '@/lib/gold-link-catalog'
 import { earringReferenceSpecs } from '@/lib/earring-reference-specs'
-import { catalogPrice } from '@/lib/catalog-price'
+import { catalogPriceLabel } from '@/lib/catalog-price'
 import { MetalColorDot } from '@/components/product/metal-swatch'
 import { catalogMetalSwatch, chainVariantReference, usesBaseKarat, type ChainFilterColor } from '@/lib/product-variants'
 
@@ -25,6 +25,12 @@ export function ProductCard({
   if (variantReference) params.set('variant', variantReference)
   const href = `/product/${product.slug}${params.size ? `?${params}` : ''}`
   const compactLink = usesGoldLinkTemplate(product.collection, product.type)
+  const diamondChain = product.collection === 'Diamond' && product.type === 'Chains'
+  const diamondChainFacts = diamondChain ? [
+    product.specs.find(({ label }) => label === 'Length')?.value,
+    product.totalCaratWeight != null ? `${product.totalCaratWeight.toFixed(2)} ctw` : undefined,
+  ].filter(Boolean).join(' · ') || (product.goldColor ? `${product.goldColor} Gold` :
+    product.specs.find(({ label }) => label === 'Metal Color')?.value) : undefined
   const goldRing = product.collection === 'Gold' && product.type === 'Rings'
   const hasGoldFacts = product.collection === 'Gold' && (goldRing || product.type === 'Pendants')
   const ringMaterial = hasGoldFacts ? goldRingStoneMaterial(product) : undefined
@@ -34,7 +40,7 @@ export function ProductCard({
     ? `${product.karat} - ${pendantSizeCount} sizes available` : undefined
   const metalFacts = pendantSizeFacts ?? [product.karat, ringColors.length ? `${ringColors.join(' / ')} Gold` : undefined,
     ringMaterial === 'Cubic zirconia (CZ)' ? 'CZ' : ringMaterial].filter(Boolean).join(' · ')
-  const price = compactLink ? undefined : catalogPrice(product)
+  const price = catalogPriceLabel(product)
   const allConfigurations = compactLink ? publishedLinkConfigurations(product) : []
   const configurations = activeKarats.length ? allConfigurations.filter(({ karat }) => karat && activeKarats.includes(karat)) : allConfigurations
   const displayKarats = [...new Set(configurations.flatMap(({ karat }) => karat ? [karat] : []))].sort()
@@ -139,6 +145,8 @@ export function ProductCard({
         </h3>
         {compactLink ? (
           linkMetadata && <p className="mt-1.5 text-xs text-muted-foreground">{linkMetadata}</p>
+        ) : diamondChainFacts ? (
+          <p className="mt-1.5 text-xs text-muted-foreground">{diamondChainFacts}</p>
         ) : hasGoldFacts ? (
           metalFacts && <p className="mt-1.5 text-xs text-muted-foreground">{metalFacts}</p>
         ) : (!fromCatalogCategory || product.sku) && (
@@ -171,7 +179,7 @@ export function ProductCard({
         )}
         {referencePhoto && !pendantSizeFacts && <p className="mt-1.5 text-xs text-muted-foreground">{referencePhoto}</p>}
         {price && (
-          <p className="mt-2 text-sm text-foreground">{price.label}</p>
+          <p className="mt-2 text-sm text-foreground">{price}</p>
         )}
       </div>
     </Link>
