@@ -17,6 +17,7 @@ export function ProductGallery({
   stickyLinkGallery = false,
   uniformLinkGallery = false,
   squareGallery = false,
+  portraitImages,
   plainCaption = false,
   galleryReferenceNote,
   linkCaption,
@@ -31,6 +32,7 @@ export function ProductGallery({
   stickyLinkGallery?: boolean
   uniformLinkGallery?: boolean
   squareGallery?: boolean
+  portraitImages?: string[]
   plainCaption?: boolean
   galleryReferenceNote?: string
   linkCaption?: string
@@ -79,6 +81,8 @@ export function ProductGallery({
   const galleryKey = `${pendantSize?.id ?? pendantSize?.heightMm ?? ''}:${hoopImage ?? galleryPreview?.image ?? selection?.id ?? selection?.image ?? images.join('|')}:${sizeView ? `${sizeView.widthMm}-${sizeView.lengthInches}` : 'overview'}:${selectedState?.selectionRevision ?? 0}`
   if (active.key !== galleryKey) setActive({ key: galleryKey, index: 0 })
   const activeIndex = active.key === galleryKey ? Math.min(active.index, displayImages.length - 1) : 0
+  const isPortraitFrame = portraitImages?.includes(displayImages[activeIndex]) ||
+    (!squareGallery && (uniformLinkGallery || (hasSizeGuide && !isBracelet)))
   const pendantReferenceScale = pendantSize?.referenceImage ? pendantSize.referenceScale : undefined
   const activePreview = activeIndex === 0 ? galleryPreview : undefined
   const ringOpening = activePreview?.ringOpening
@@ -179,7 +183,7 @@ export function ProductGallery({
 
       <div className="min-w-0 flex-1">
         <div
-          className={`relative ${!squareGallery && (uniformLinkGallery || (hasSizeGuide && !isBracelet)) ? 'aspect-[4/5]' : 'aspect-square'} ${stickyLinkGallery ? `${squareGallery ? '' : 'rounded-t-lg'} lg:max-h-[calc(100svh-11.5rem)]` : ''} flex-1 overflow-hidden border border-border/70 bg-card [@media(hover:hover)_and_(pointer:fine)]:cursor-zoom-in`}
+          className={`relative ${isPortraitFrame ? 'aspect-[4/5]' : 'aspect-square'} ${stickyLinkGallery && !portraitImages?.length ? `${squareGallery ? '' : 'rounded-t-lg'} lg:max-h-[calc(100svh-11.5rem)]` : ''} flex-1 overflow-hidden border border-border/70 bg-card [@media(hover:hover)_and_(pointer:fine)]:cursor-zoom-in`}
           onPointerMove={moveZoom}
           onPointerLeave={() => setZoom(null)}
           onPointerCancel={() => setZoom(null)}
@@ -195,7 +199,7 @@ export function ProductGallery({
               transformOrigin: 'center bottom',
             }}
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className={containImages || (activeIndex === 0 && (hasSizeGuide || selection?.imageFit === 'contain')) ? 'catalog-photo bg-background object-contain' : 'catalog-photo object-cover'}
+            className={!portraitImages?.length && (containImages || (activeIndex === 0 && (hasSizeGuide || selection?.imageFit === 'contain'))) ? 'catalog-photo bg-background object-contain' : 'catalog-photo object-cover'}
           />
           {selectedRender?.model === 'flat' ? (
             <div className="absolute inset-0" style={{ visibility: renderReady ? 'visible' : 'hidden' }}>

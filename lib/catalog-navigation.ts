@@ -1,7 +1,10 @@
-import { products, goldSubcategoriesByType, labDiamondBraceletCategories, ringTypes, subcategoriesByType, type Collection, type Product, type ProductType } from './products'
+import { products, goldSubcategoriesByType, labDiamondBraceletCategories, naturalDiamondChainCategories, ringTypes, subcategoriesByType, type Collection, type Product, type ProductType } from './products'
 
 export function catalogScopeHref(collection: Collection | 'All', type?: ProductType, subcategory?: string) {
-  if (collection === 'Diamond' && type === 'Chains') return '/catalog/diamond-chains'
+  if (collection === 'Diamond' && type === 'Chains') {
+    const query = subcategory && subcategory !== 'All' ? `?${new URLSearchParams({ subcategory })}` : ''
+    return `/catalog/diamond-chains${query}`
+  }
   const params = new URLSearchParams()
   if (collection !== 'All') params.set('collection', collection)
   if (type) params.set('type', type)
@@ -13,6 +16,7 @@ export function catalogSubcategories(collection: Collection | 'All', type: Produ
   if (!type || collection === 'All') return undefined
   const preferred = collection === 'Lab Diamond' && type === 'Rings' ? ringTypes
     : collection === 'Lab Diamond' && type === 'Bracelets' ? labDiamondBraceletCategories
+    : collection === 'Diamond' && type === 'Chains' ? naturalDiamondChainCategories
     : collection === 'Gold' ? goldSubcategoriesByType[type] : subcategoriesByType[type]
   const populated = new Set(products.flatMap((product) => {
     const category = productCategory(product)

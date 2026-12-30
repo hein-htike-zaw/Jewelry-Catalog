@@ -1,5 +1,6 @@
 ﻿import { expect, test, type Page } from '@playwright/test'
 import { products } from '../lib/products'
+import { catalogPrice } from '../lib/catalog-price'
 
 function catalog(collection: string, type?: string, subcategory?: string) {
   const params = new URLSearchParams({ collection })
@@ -22,6 +23,44 @@ test('showroom and every collection render products without horizontal viewport 
     await expect(page.locator('#catalog-results h3').first()).toBeVisible()
     await expectImage(page, '#catalog-results')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => document.documentElement.clientWidth))
+  }
+})
+
+test('only authorized Diamond and Lab Diamond prices are public', () => {
+  const diamond = products.find(({ collection }) => collection === 'Diamond')!
+  const variant = products.flatMap(({ variants }) => variants ?? [])[0]!
+  for (const collection of ['Diamond', 'Lab Diamond', 'Gold', 'Watches'] as const) {
+    const product = { ...diamond, collection, publicPriceUsd: 1234 }
+    const allowed = collection === 'Diamond' || collection === 'Lab Diamond'
+    expect(catalogPrice(product)?.label).toBe(allowed ? '$1,234.00' : undefined)
+    expect(catalogPrice(product, { ...variant, publicPriceUsd: 1600 })?.label).toBe(allowed ? '$1,600.00' : undefined)
+    expect(catalogPrice(product, { ...variant, publicPriceUsd: undefined })).toBeUndefined()
+    expect(catalogPrice({ ...product, publicPriceUsd: undefined, estimatedPriceUsd: 800, demoPriceUsd: 700 })).toBeUndefined()
+    expect(catalogPrice({ ...product, publicPriceUsd: Number.NaN })).toBeUndefined()
+  }
+})
+
+test('mixed showroom, detail and related cards honor collection pricing', async ({ page }) => {
+  const priceText = /^(?:Price on request|\$[\d,.]+)$/
+  await page.goto('/catalog')
+  for (const card of await page.locator('#catalog-results a[href^="/product/"]').all()) {
+    const slug = (await card.getAttribute('href'))?.split('/').at(-1)?.split('?')[0]
+    const product = products.find((item) => item.slug === slug)
+    if (!product) throw new Error(`Unknown product card ${slug}`)
+    const price = catalogPrice(product)
+    if (price) await expect(card.getByText(price.label, { exact: true })).toBeVisible()
+    else await expect(card.getByText(priceText)).toHaveCount(0)
+  }
+  for (const collection of ['Diamond', 'Lab Diamond', 'Gold']) {
+    const product = products.find((item) => item.collection === collection && !catalogPrice(item))!
+    await page.goto(`/product/${product.slug}`)
+    await expect(page.getByRole('button', { name: 'Request Wholesale Quote' })).toBeVisible()
+    await expect(page.getByText('Price on request', { exact: true })).toHaveCount(0)
+    for (const card of await page.locator('main a[href^="/product/"]').all()) {
+      const slug = (await card.getAttribute('href'))?.split('/').at(-1)?.split('?')[0]
+      const related = products.find((item) => item.slug === slug)
+      if (related && !catalogPrice(related)) await expect(card.getByText(priceText)).toHaveCount(0)
+    }
   }
 })
 
@@ -48,6 +87,118 @@ test('ring, pendant, earring and Lab Diamond category navigation stays visible',
     await expect(page.getByRole('navigation', { name: / style$/ })).toHaveCount(0)
     await expect(all).toHaveAttribute('aria-pressed', 'true')
   }
+})
+
+test('the Diamond collection keeps product types in navigation rather than filters', async ({ page }) => {
+  await page.goto(catalog('Diamond'))
+  const navigation = page.getByRole('navigation', { name: 'Collection jewelry types' })
+  await expect(navigation.getByRole('button', { name: 'Pendants', exact: true })).toBeVisible()
+  await expect(navigation.getByRole('button', { name: 'Earrings', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /^Filters/ }).click()
+  const drawer = page.getByRole('dialog', { name: 'Catalog filters' })
+  await expect(drawer.getByText('Product type', { exact: true })).toHaveCount(0)
+  await expect(drawer.getByText('Karat', { exact: true })).toBeVisible()
+})
+
+test('natural diamond tennis chains show separate fixed designs', async ({ page }) => {
+  await page.goto(catalog('Diamond'))
+  await page.getByRole('navigation', { name: 'Collection jewelry types' }).getByRole('button', { name: 'Diamond Chains' }).click()
+  await expect(page).toHaveURL(/\/catalog\/diamond-chains$/)
+  await page.getByRole('navigation', { name: 'Diamond chain categories' }).getByRole('button', { name: 'Tennis', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Diamond Tennis Chains' })).toBeVisible()
+  const results = page.locator('#catalog-results')
+  await expect(results.locator('h3')).toHaveCount(10)
+  await expect(results.getByText(/^\$[\d,.]+$/)).toHaveCount(0)
+  for (const [color, specs] of [['Yellow', '18″ · 5.00 ctw'], ['White', '16″ · 3.00 ctw'], ['Rose', '20″ · 7.00 ctw']]) {
+    await expect(results.getByRole('link').filter({ has: page.getByRole('heading', { name: `${color} Gold Diamond Tennis Chain`, exact: true }) })).toContainText(specs)
+  }
+  for (const [design, specs] of [
+    ['Bezel-Set', '17″ · 4.00 ctw'],
+    ['Graduated', '19″ · 8.00 ctw'],
+    ['Round & Baguette', '18″ · 6.00 ctw'],
+  ]) {
+    await expect(results.getByRole('link', { name: new RegExp(design) })).toContainText(specs)
+  }
+  await results.getByRole('link').filter({ has: page.getByRole('heading', { name: 'White Gold Diamond Tennis Chain', exact: true }) }).click()
+  const details = page.getByRole('region', { name: 'Product details' })
+  await expect(details.locator('dt:text-is("Length") + dd')).toHaveText('16″')
+  await expect(details.locator('dt:text-is("Total Carat Weight") + dd')).toHaveText('3.00 ctw')
+  await expect(page.getByRole('button', { name: 'Request Wholesale Quote' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Length', exact: true })).toHaveCount(0)
+  await expectImage(page, 'main')
+  const mainPhoto = page.getByRole('img', { name: /White Gold Diamond Tennis Chain — / })
+  await expect(mainPhoto).toHaveCSS('object-fit', 'cover')
+  await expect(mainPhoto).toHaveAttribute('src', /white-gold-bust-reference/)
+  await page.getByRole('button', { name: 'On model' }).click()
+  await expect(mainPhoto).toHaveAttribute('src', /tennis-chain-white-gold-lifestyle-reference/)
+  await expect.poll(() => mainPhoto.evaluate((photo: HTMLImageElement) => photo.complete && photo.naturalWidth > 0)).toBe(true)
+  await page.getByRole('button', { name: 'Flat view with clasp' }).click()
+  await expect(mainPhoto).toHaveAttribute('src', /white-gold-reference/)
+  await page.getByRole('navigation', { name: 'Catalog breadcrumb' }).getByRole('link', { name: 'Tennis', exact: true }).click()
+  await expect(page).toHaveURL(/diamond-chains\?subcategory=Tennis$/)
+})
+
+test('natural diamond chain detail galleries show each design on a model', async ({ page }) => {
+  const chains = products.filter(({ collection, type }) => collection === 'Diamond' && type === 'Chains')
+  for (const chain of chains) {
+    await page.goto(`/product/${chain.slug}`)
+    await page.getByRole('button', { name: 'On model', exact: true }).click()
+    const photo = page.getByRole('img', { name: `${chain.name} — On model`, exact: true })
+    await expect(photo).toHaveAttribute('src', /(?:-on-model\.webp|-lifestyle-reference\.png)/)
+    await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+  }
+})
+
+test('natural diamond Miami Cuban chains are separate 14K listings', async ({ page }) => {
+  await page.goto('/catalog/diamond-chains')
+  await page.getByRole('navigation', { name: 'Diamond chain categories' }).getByRole('button', { name: 'Miami Cuban', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Diamond Miami Cuban Chains' })).toBeVisible()
+  const results = page.locator('#catalog-results')
+  await expect(results.locator('h3')).toHaveCount(3)
+  await expect(results.getByText(/^\$[\d,.]+$/)).toHaveCount(0)
+  for (const [color, specs] of [['White', '20″ · 6.00 ctw'], ['Yellow', '22″ · 9.00 ctw']]) {
+    await expect(results.getByRole('link', { name: new RegExp(`14K ${color} Gold Diamond Miami Cuban Chain`) })).toContainText(specs)
+  }
+  await results.getByRole('link', { name: /14K White Gold Diamond Miami Cuban Chain/ }).click()
+  const details = page.getByRole('region', { name: 'Product details' })
+  await expect(details.locator('dt:text-is("Karat") + dd')).toHaveText('14K Gold')
+  await expect(page.getByRole('button', { name: 'Request Wholesale Quote' })).toBeVisible()
+  await expect(details.locator('dt:text-is("Stone Material") + dd')).toHaveText('Natural Diamond')
+  await expect(page.getByRole('group', { name: 'Length', exact: true })).toHaveCount(0)
+  await expectImage(page, 'main')
+  await page.getByRole('button', { name: 'On model' }).click()
+  const photo = page.getByRole('img', { name: /14K White Gold Diamond Miami Cuban Chain — On model/ })
+  await expect(photo).toHaveAttribute('src', /miami-cuban-chain-white-gold-lifestyle-reference/)
+  await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+})
+
+test('10K reference-sheet chains appear in their categories without undocumented dimensions', async ({ page }) => {
+  for (const [category, count] of [['Tennis', 4], ['Miami Cuban', 1], ['Fancy', 4]] as const) {
+    await page.goto('/catalog/diamond-chains')
+    await page.getByRole('button', { name: /^Filters/ }).click()
+    const drawer = page.getByRole('dialog', { name: 'Catalog filters' })
+    await drawer.getByRole('button', { name: '10K', exact: true }).click()
+    await drawer.getByRole('button', { name: 'Show Results (9)' }).click()
+    await page.getByRole('navigation', { name: 'Diamond chain categories' }).getByRole('button', { name: category, exact: true }).click()
+    const results = page.locator('#catalog-results')
+    await expect(results.getByRole('heading', { name: /^10K / })).toHaveCount(count)
+    await expect(results).not.toContainText(/ctw|\d+″/)
+  }
+  await page.locator('#catalog-results').getByRole('link', { name: /Diamond Heart Station Chain/ }).click()
+  const details = page.getByRole('region', { name: 'Product details' })
+  await expect(details.locator('dt:text-is("Karat") + dd')).toHaveText('10K Gold')
+  await expect(details.locator('dt:text-is("Metal Color") + dd')).toHaveText('White & Rose Gold')
+  await expect(details.getByText(/^(?:Weight|Length|Total Carat Weight)$/)).toHaveCount(0)
+  await expectImage(page, 'main')
+})
+
+test('Diamond Fancy chains can be filtered by metal color', async ({ page }) => {
+  await page.goto('/catalog/diamond-chains?subcategory=Fancy')
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
+  await page.getByRole('button', { name: 'Two-Tone', exact: true }).click()
+  await page.getByRole('button', { name: 'Show Results (3)', exact: true }).click()
+  await expect(page.locator('#catalog-results h3')).toHaveCount(3)
+  await expect(page.getByRole('heading', { name: /Paperclip/ })).toHaveCount(0)
 })
 
 test('chain filters match one configuration and catalog Back restores filters', async ({ page }) => {

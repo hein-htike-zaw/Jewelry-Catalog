@@ -187,7 +187,9 @@ function catalogConfigurations(product: Product): { attributes: CatalogAttribute
   const twoTonePendant = isGoldPendant && product.specs.some(({ label, value }) =>
     label === 'Metal color' && value === 'Two-Tone',
   )
-  const colors = twoTonePendant ? ['Two-Tone'] : goldRingColors(product).filter((color) => !isGoldRing || color === 'Yellow' || color === 'White')
+  const twoToneDiamondChain = product.collection === 'Diamond' && product.type === 'Chains' &&
+    product.specs.some(({ label, value }) => label === 'Metal Color' && value.includes(' & '))
+  const colors = twoTonePendant || twoToneDiamondChain ? ['Two-Tone'] : goldRingColors(product).filter((color) => !isGoldRing || color === 'Yellow' || color === 'White')
   return colors.length ? colors.map((color) => ({ attributes: { ...attributes, color } })) : [{ attributes }]
 }
 
@@ -280,7 +282,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     })
     : []
   const showPendantStyles = subcategory === 'Saints' || subcategory === 'Religious Medals'
-  const styleProducts = hasTextCategories && hasSelectedCategory && (!isGoldPendants || showPendantStyles)
+  const styleProducts = hasTextCategories && hasSelectedCategory && !diamondChains && (!isGoldPendants || showPendantStyles)
     ? products.filter((product) => product.collection === collection && product.type === activeType && productCategory(product) === subcategory)
     : []
   const styleImages = new Map<string, string>()
@@ -299,6 +301,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     ? 'Band style' : `${categoryLabel?.replace(/s$/, '') ?? 'Product'} style`
   const heading = isGoldRings
     ? goldRingHeadings[subcategory] ?? 'Gold Rings'
+    : diamondChains && hasSelectedCategory ? `Diamond ${subcategory} Chains`
     : isGoldPendants ? goldPendantHeadings[subcategory] ?? 'Gold Pendants' : isGoldLinks
       ? (hasSelectedCategory ? `${subcategory} Gold ${activeType}` : `Gold ${activeType}`)
       : hasSelectedCategory
@@ -325,7 +328,8 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     setPage(1)
   }
   const drawerCollection = collection === 'All' ? filterCollection : null
-  const drawerType = activeType ? null : filterType
+  const canFilterProductType = !activeType && collection !== 'Diamond'
+  const drawerType = canFilterProductType ? filterType : null
   const filterInventory = useMemo(() => routeInventory.filter((product) =>
     (!drawerCollection || product.collection === drawerCollection) &&
     (!drawerType || product.type === drawerType),
@@ -382,7 +386,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
   const showFilterDrawer = !isFullShowroom && !showGoldCategories && (
     drawerGroups.some(({ options }) => options.length > 1 || (isGoldPendants && options.length > 0)) || rangeGroups.length > 0 ||
     (collection === 'All' && (collectionOptions.length > 1 || drawerCollection !== null)) ||
-    (!activeType && (typeOptions.length > 1 || drawerType !== null))
+    (canFilterProductType && (typeOptions.length > 1 || drawerType !== null))
   )
   const karats = (attributes.karat ?? []).filter((value): value is Karat => allKarats.some((karat) => karat === value))
   const allowedAttributes = Object.fromEntries(Object.entries(attributes).filter(([key]) =>
@@ -488,9 +492,11 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
     setDrawerOpen(false)
     if (nextCategory !== 'All') params.set('subcategory', nextCategory)
     const queryString = params.toString()
-    const nextIsDiamondChains = nextCollection === 'Diamond' && nextTypes.length === 1 && nextTypes[0] === 'Chains' && nextCategory === 'All'
+    const nextIsDiamondChains = nextCollection === 'Diamond' && nextTypes[0] === 'Chains'
     if (nextIsDiamondChains) {
-      if (!diamondChains) router.push('/catalog/diamond-chains')
+      const href = catalogScopeHref('Diamond', 'Chains', nextCategory)
+      if (!diamondChains) router.push(href)
+      else if (nextCategory !== subcategory) window.history.pushState(null, '', href)
     } else if (diamondChains) {
       router.push(queryString ? `/catalog?${queryString}` : '/catalog')
     } else if (queryString !== searchParams.toString()) {
@@ -800,7 +806,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
                 <CatalogScopeOptions title="Collection" options={collectionOptions} selected={drawerCollection}
                   onSelect={(value) => { setFilterCollection(value); setPage(1) }} />
               )}
-              {!activeType && (typeOptions.length > 1 || drawerType) && (
+              {canFilterProductType && (typeOptions.length > 1 || drawerType) && (
                 <CatalogScopeOptions title="Product type" options={typeOptions} selected={drawerType}
                   onSelect={(value) => { setFilterType(value); setPage(1) }} />
               )}

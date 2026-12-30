@@ -1,10 +1,18 @@
-import type { Product } from './products'
+import type { Product, ProductVariant } from './products'
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
-export function catalogPrice(product: Product) {
-  if (product.collection !== 'Diamond' && product.collection !== 'Lab Diamond') return
-  const amount = product.publicPriceUsd ?? (process.env.NODE_ENV !== 'production' ? product.demoPriceUsd : undefined)
-  if (amount == null || !Number.isFinite(amount) || amount < 0) return
+export function hasCatalogPricing(product: Product) {
+  return product.collection === 'Diamond' || product.collection === 'Lab Diamond'
+}
+
+export function catalogPrice(product: Product, variant?: ProductVariant) {
+  if (!hasCatalogPricing(product)) return
+  const amount = variant ? variant.publicPriceUsd : product.publicPriceUsd
+  if (amount == null || !Number.isFinite(amount) || amount <= 0) return
   return { amount, label: usd.format(amount) }
+}
+
+export function catalogPriceLabel(product: Product) {
+  return catalogPrice(product)?.label
 }

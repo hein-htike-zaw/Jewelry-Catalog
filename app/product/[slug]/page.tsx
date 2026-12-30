@@ -13,7 +13,8 @@ import { ringSizeLabel, ringSpecifications, weddingBandPreviewLabel } from '@/li
 import { defaultWeddingBandVariant } from '@/lib/wedding-band-variants'
 import { publishedLinkConfigurations, usesGoldLinkTemplate } from '@/lib/gold-link-catalog'
 import { goldRingColors, goldRingStoneMaterial } from '@/lib/gold-ring-catalog'
-import { catalogPrice } from '@/lib/catalog-price'
+import { hasCatalogPricing } from '@/lib/catalog-price'
+import { ProductPrice } from '@/components/product/product-price'
 import { catalogMetalSwatch, chainVariantReference, type ChainFilterColor } from '@/lib/product-variants'
 import { MetalSwatch } from '@/components/product/metal-swatch'
 import { classicHoopsSlug } from '@/lib/hoop-sizing'
@@ -92,7 +93,6 @@ export default async function ProductPage({
     ...product.galleryCaptions,
   } : product.galleryCaptions
   const related = getRelated(product)
-  const price = compactLink ? undefined : catalogPrice(product)
   const productSpecs = hasAvailabilityNote ? product.specs.filter(({ label }) => label !== 'Availability') : product.specs
   const specifications = isRing ? ringSpecifications(product) : productSpecs
 
@@ -117,7 +117,7 @@ export default async function ProductPage({
 
           <ProductVariantProvider key={`${product.slug}:${initialVariant ? chainVariantReference(initialVariant) : ''}`} initialVariant={initialVariant} sizes={product.sizes} sizeGuide={product.sizeGuide} initialPendantSize={initialPendantSize} lengths={product.lengths} baseKarat={product.karat} autoSelectLength={compactLink && isBracelet}>
           <div className={compactDetail ? 'mt-5 grid gap-7 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start lg:gap-9' : 'mt-8 grid gap-12 lg:grid-cols-2 lg:gap-16'}>
-            <ProductGallery images={gallery} captions={galleryCaptions} closeups={product.galleryCloseups} name={product.name} isBracelet={isBracelet} stickyLinkGallery={compactDetail} uniformLinkGallery={compactLink} squareGallery={fixedDetail}
+            <ProductGallery images={gallery} captions={galleryCaptions} closeups={product.galleryCloseups} name={product.name} isBracelet={isBracelet} stickyLinkGallery={compactDetail} uniformLinkGallery={compactLink} squareGallery={fixedDetail} portraitImages={product.galleryPortraitImages}
               plainCaption={Boolean(fixedBracelet) || sizedBangle}
               galleryReferenceNote={sizedBangle ? 'Design reference photo. Size selection is for reference.' : product.galleryReferenceNote}
               linkCaption={compactLink ? [product.name, karat && `${karat} Gold`, subcategory].filter(Boolean).join(' · ') : undefined}
@@ -145,7 +145,7 @@ export default async function ProductPage({
                   SKU {product.sku}
                 </p>
               )}
-              {price && <p className="mt-3 text-sm text-foreground">{price.label}</p>}
+              {hasCatalogPricing(product) && <ProductPrice product={product} />}
 
               <p className={`max-w-md text-[15px] leading-relaxed text-muted-foreground ${compactDetail ? 'mt-4' : 'mt-7'}`}>
                 {product.description}
@@ -213,6 +213,9 @@ export default async function ProductPage({
                 <WeddingBandOptions product={product} initialBand={initialBand} specifications={specifications} karat={karat} />
               ) : <ProductSpecifications product={product} rows={specifications} karat={karat} isGoldHoop={isGoldHoop}
                 showSections={!compactLink} />)}
+              {!isPendant && (product.collection === 'Gold' || hasCatalogPricing(product)) && (
+                <div className="mt-6"><InquiryDialog product={{ ...product, quoteByEmail: true }} /></div>
+              )}
             </div>
           </div>
 
