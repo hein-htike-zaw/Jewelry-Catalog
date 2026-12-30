@@ -47,3 +47,9 @@ GitHub issues are the shared task backlog. Product/UX planning should include th
 5. Do not merge to main, deploy to production, delete unrelated files, or change repository/security settings without explicit approval.
 
 If the task is an audit, report findings and propose issues before implementation. Ask the owner only for missing product facts, significant business/design decisions, or approvals needed to proceed. Use the agreed MVP scope to resolve routine UI implementation details independently.
+
+# Customer-facing collection pricing
+
+The product owner has approved collection-specific pricing: Natural Diamond (collection `Diamond`) and Lab Diamond display numeric USD prices on their catalog cards and product detail pages when a valid price is supplied. Plain Gold (collection `Gold`) does not display prices or “Price on request” anywhere in the public catalog or detail UI; preserve the wholesale quote CTA. Watches pricing is deferred; preserve existing behavior until the owner approves a policy.
+
+Use one shared collection-aware pricing policy, not per-product or per-page copy. If a Diamond or Lab Diamond product is missing an authorized public price, omit the price row rather than displaying “Price on request” or fabricating a price, and report the missing price for owner/admin input. Demo-only prices may be used only as clearly identified development fixtures, never as live verified offers. When a priced product has a selected priced variant, display its stored price consistently and do not infer unsupported variant prices. Preserve Request Wholesale Quote for all collections. Verify representative priced, missing-price and Gold items, mixed-collection search/related cards, and product detail pages with regression tests. Do not reintroduce price text or numeric price filters for non-priced collections.
