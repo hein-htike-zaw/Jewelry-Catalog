@@ -2,7 +2,7 @@
 
 62 populated routes were checked on desktop Chrome and Pixel 7 emulation. The route list includes the showroom, collection landings, cross-collection types, collection types and populated URL subcategories. Style choices within a category are covered by interaction tests.
 
-Checks cover the current breadcrumb and linked parents, heading, active subcategory, search, filter button and drawer, chips and reset, count, card structure, image loading, pagination availability, empty results, pricing and layout. The image inventory test also checks every recorded local image URL.
+Checks cover the current breadcrumb and its expected number of linked parents, heading, active subcategory, search, filter button and drawer, chips and reset, count, card structure, image loading, page changes, empty results, pricing and layout. The updated checks also verify that closing the drawer with Escape restores focus to Filters. The image inventory test checks every recorded local image URL.
 
 ## Changes verified
 

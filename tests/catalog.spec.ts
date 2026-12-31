@@ -54,13 +54,17 @@ test('populated catalog route contract', async ({ page }, info) => {
     const filters = main.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ })
     const goldLanding = href === catalogScopeHref('Gold')
     const toolbarException = href === '/catalog' || goldLanding
-    const category = new URL(href, 'http://catalog.local').searchParams.get('subcategory')
+    const location = new URL(href, 'http://catalog.local')
+    const category = location.searchParams.get('subcategory')
+    const diamondChains = location.pathname === '/catalog/diamond-chains'
+    const expectedParents = Number(diamondChains || location.searchParams.has('collection')) +
+      Number(diamondChains || location.searchParams.has('type')) + Number(Boolean(category))
     const nav = main.locator('nav button[aria-pressed=true]')
     const active = category ? (await nav.allTextContents()).some((label) => label.trim() === category) : true
     const count = main.getByText(new RegExp(`^${records.length} designs?$`))
     const checks: Record<string, boolean | string> = matrix[href] = {
       breadcrumb: await breadcrumb.locator('[aria-current=page]').count() === 1 &&
-        await breadcrumb.getByRole('link').count() === await breadcrumb.locator('a[href]').count(),
+        await breadcrumb.getByRole('link').count() === expectedParents,
       heading: await main.getByRole('heading', { level: 1 }).count() === 1,
       navigation: active,
       search: await search.isVisible(),
@@ -93,6 +97,15 @@ test('populated catalog route contract', async ({ page }, info) => {
         headingBox.y < searchBox.y && searchBox.y + searchBox.height <= cardsBox.y)
       if (evidence) await page.screenshot({ path: info.outputPath(`${evidence}-${visualRoutes.indexOf(href)}.png`), animations: 'disabled' })
     }
+    if (records.length > 12 && !before) {
+      const pager = main.getByRole('navigation', { name: 'Catalog pagination' })
+      const firstProduct = await cards.first().getAttribute('href')
+      await pager.getByRole('button', { name: 'Next', exact: true }).click()
+      checks.pagination = await pager.getByRole('button', { name: '2', exact: true }).getAttribute('aria-current') === 'page' &&
+        await cards.first().getAttribute('href') !== firstProduct && await count.isVisible()
+      await pager.getByRole('button', { name: 'Prev', exact: true }).click()
+      checks.pagination &&= await cards.first().getAttribute('href') === firstProduct
+    }
     if (await filters.isVisible() && await filters.isEnabled()) {
       await filters.click()
       const drawer = page.getByRole('dialog', { name: 'Catalog filters' })
@@ -111,6 +124,7 @@ test('populated catalog route contract', async ({ page }, info) => {
       }
       await page.keyboard.press('Escape')
       checks.drawer &&= !(await drawer.isVisible())
+      if (!before) checks.drawer &&= await filters.evaluate((button) => button === document.activeElement)
       if (await drawer.isVisible()) await drawer.getByRole('button', { name: 'Close filters' }).click()
     } else if (!toolbarException && await filters.isVisible()) {
       const explained = await main.getByText('No filters are available for these designs.', { exact: true }).count() === 1
