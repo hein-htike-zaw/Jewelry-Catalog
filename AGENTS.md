@@ -14,6 +14,8 @@ Read [Product visualization standards](docs/product-visualization-standards.md) 
 
 # Catalog UI consistency
 
+Follow the [catalog UI contract](docs/catalog-ui-contract.md) for shared behavior and regression checks.
+
 Consistency across the whole website is the default. Introduce a different visual style, layout, or interaction only when the user explicitly requests it. Before changing a catalog screen, compare it with the closest existing screen and reuse shared components, backgrounds, typography, spacing, control styling, and section order. On product detail pages, show dimensions first, then construction and color where applicable, followed by Specifications and Request Wholesale Quote.
 
 When a request applies across a category or across the site, check every affected page and shared surface. For catalog imagery, check both the display cards and the corresponding galleries, including applicable variant views. Verify the scope before calling the work complete and name any remaining exceptions.

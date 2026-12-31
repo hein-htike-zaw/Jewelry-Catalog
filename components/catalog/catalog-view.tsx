@@ -1,11 +1,14 @@
 'use client'
 
+import { CatalogToolbar } from './catalog-toolbar'
+import { CatalogFilterDrawer } from './catalog-filter-drawer'
+
 import Image from 'next/image'
 import { CatalogBreadcrumbItem } from './catalog-breadcrumb-item'
 import { catalogScopeHref, catalogSubcategories, productCategory } from '@/lib/catalog-navigation'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronDown, Layers, LayoutGrid, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, Layers, LayoutGrid, Sparkles, X } from 'lucide-react'
 import {
   products,
   collections,
@@ -383,11 +386,13 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
   const drawerGroups = availableGroups.filter(({ key }) => !isGoldRings || hasSelectedCategory ||
     (key !== 'shape' && key !== 'setting') || (attributes[key]?.length ?? 0) > 0,
   )
-  const showFilterDrawer = !isFullShowroom && !showGoldCategories && (
+  const showFilterControl = !isFullShowroom && !showGoldCategories
+  const hasFilterOptions = (
     drawerGroups.some(({ options }) => options.length > 1 || (isGoldPendants && options.length > 0)) || rangeGroups.length > 0 ||
     (collection === 'All' && (collectionOptions.length > 1 || drawerCollection !== null)) ||
     (canFilterProductType && (typeOptions.length > 1 || drawerType !== null))
   )
+  const showFilterDrawer = showFilterControl && hasFilterOptions
   const karats = (attributes.karat ?? []).filter((value): value is Karat => allKarats.some((karat) => karat === value))
   const allowedAttributes = Object.fromEntries(Object.entries(attributes).filter(([key]) =>
     attributeGroups.some((group) => group.key === key),
@@ -540,12 +545,22 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
       remove: () => changeAttribute(key, value),
     })),
   )
+  if (drawerCollection) filterChips.push({
+    key: 'collection', label: drawerCollection,
+    remove: () => { setFilterCollection(null); setPage(1) },
+  })
+  if (drawerType) filterChips.push({
+    key: 'type', label: drawerType === 'Timepieces' ? 'Watches' : drawerType,
+    remove: () => { setFilterType(null); setPage(1) },
+  })
   for (const { key, title, unit } of rangeGroups) {
     const range = ranges[key]
     if (range) filterChips.push({ key, label: `${title} ${range[0]}–${range[1]} ${unit}`, remove: () => changeRange(key, null) })
   }
 
   const reset = () => {
+    setFilterCollection(null)
+    setFilterType(null)
     setAttributes({})
     setRanges({})
     setPage(1)
@@ -672,16 +687,10 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
             },
           }))} />
          )}
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-          {showFilterDrawer && (
-            <div className="flex items-center gap-3">
-                <button ref={filterButton} type="button" aria-haspopup="dialog" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-3 text-sm hover:border-gold-foreground hover:bg-gold/10">
-                  <SlidersHorizontal aria-hidden="true" className="size-4" />
-                  Filters{filterChips.length > 0 ? ` (${filterChips.length})` : ''}
-                </button>
-            </div>
-          )}
+        <CatalogToolbar showFilterControl={showFilterControl} hasFilterOptions={hasFilterOptions}
+          drawerOpen={drawerOpen} activeCount={filterChips.length} buttonRef={filterButton}
+          onOpen={() => setDrawerOpen(true)} count={filtered.length} query={query}
+          onQueryChange={(value) => { setQuery(value); setPage(1) }}>
           {showGoldCategories && availableGroups.find(({ key }) => key === 'karat') && (
             <details className="group relative z-10">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border border-border px-3 text-sm [&::-webkit-details-marker]:hidden">
@@ -700,30 +709,7 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
               </div>
             </details>
           )}
-          <p aria-live="polite" className="ml-auto text-sm text-muted-foreground">
-            {filtered.length} {filtered.length === 1 ? 'design' : 'designs'}
-          </p>
-          <div className="relative min-w-0 basis-full sm:w-56 sm:basis-auto">
-            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="search"
-              aria-label="Search catalog"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setPage(1) }}
-              placeholder="Search catalog"
-              className="w-full border border-border bg-card py-3 pr-10 pl-11 text-sm text-foreground outline-none focus:border-foreground [&::-webkit-search-cancel-button]:hidden"
-            />
-            {query && (
-              <button
-                onClick={() => { setQuery(''); setPage(1) }}
-                aria-label="Clear search"
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
-        </div>
+        </CatalogToolbar>
       </div>
 
       {filterChips.length > 0 && <div className="flex flex-wrap items-center gap-3 pt-3">
@@ -735,9 +721,9 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
           <div className="border border-dashed border-border py-24 text-center">
             <p className="font-serif text-2xl text-foreground">Nothing matches</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              {collection === 'Diamond' && activeType === 'Chains'
+              {collection === 'Diamond' && activeType === 'Chains' && routeInventory.length === 0
                 ? 'No Diamond Chains are currently listed.'
-                : 'Try adjusting or clearing your filters.'}
+                : 'Try changing your search or clearing your filters.'}
             </p>
             {filterChips.length > 0 && <button type="button"
               onClick={reset}
@@ -771,70 +757,26 @@ export function CatalogView({ diamondChains = false }: { diamondChains?: boolean
         )}
       </div>
       {showFilterDrawer && drawerOpen && (
-        <div className="fixed inset-0 z-[60]">
-          <div
-            className="absolute inset-0 bg-foreground/40"
-            onClick={closeFilters}
-          />
-          <div role="dialog" aria-modal="true" aria-label="Catalog filters" onKeyDown={(event) => {
-            if (event.key === 'Escape') closeFilters()
-            if (event.key !== 'Tab') return
-            const controls = [...event.currentTarget.querySelectorAll<HTMLElement>(
-              'button:not(:disabled), input:not(:disabled), summary, [tabindex="0"]',
-            )].filter((element) => element.getClientRects().length > 0)
-            const first = controls[0]
-            const last = controls.at(-1)
-            if (event.shiftKey && document.activeElement === first) {
-              event.preventDefault()
-              last?.focus()
-            } else if (!event.shiftKey && document.activeElement === last) {
-              event.preventDefault()
-              first?.focus()
-            }
-          }} className="absolute inset-y-0 right-0 flex w-[90%] max-w-sm flex-col bg-background">
-            <div className="flex items-center justify-between border-b border-border/70 px-6 py-5">
-              <span className="text-xs tracking-luxe text-foreground uppercase">
-                Filters
-              </span>
-              <button type="button" autoFocus aria-label="Close filters" onClick={closeFilters}>
-                <X className="size-5 text-foreground" />
-              </button>
-            </div>
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {filterChips.length > 0 && <ActiveCatalogFilters chips={filterChips} />}
-              {collection === 'All' && (collectionOptions.length > 1 || drawerCollection) && (
-                <CatalogScopeOptions title="Collection" options={collectionOptions} selected={drawerCollection}
-                  onSelect={(value) => { setFilterCollection(value); setPage(1) }} />
-              )}
-              {canFilterProductType && (typeOptions.length > 1 || drawerType) && (
-                <CatalogScopeOptions title="Product type" options={typeOptions} selected={drawerType}
-                  onSelect={(value) => { setFilterType(value); setPage(1) }} />
-              )}
-              {drawerGroups.map(renderAttribute)}
-              {rangeGroups.map(({ key, title, unit, options }) => (
-                <FilterGroup key={key} title={title} count={ranges[key] ? 1 : 0}>
-                  <CatalogRangeFilter options={options} value={ranges[key] ?? null} unit={unit}
-                    onChange={(range) => changeRange(key, range)} />
-                </FilterGroup>
-              ))}
-            </div>
-            <div className="shrink-0 space-y-3 border-t border-border/70 bg-background px-6 py-4">
-              {isGoldLinks && (
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Filters reflect confirmed catalog specifications.
-                </p>
-              )}
-              <div className="flex items-center gap-4">
-                <button type="button" onClick={reset} disabled={filterChips.length === 0}
-                  className="min-h-11 shrink-0 text-sm underline underline-offset-4 disabled:opacity-40">Clear All</button>
-                <button type="button" onClick={closeFilters}
-                  className="min-h-11 flex-1 bg-foreground px-3 text-xs tracking-luxe text-primary-foreground uppercase">
-                  Show Results <span aria-live="polite">({filtered.length})</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <CatalogFilterDrawer count={filtered.length} activeCount={filterChips.length}
+          onClose={closeFilters} onReset={reset}
+          note={isGoldLinks ? 'Filters reflect confirmed catalog specifications.' : undefined}>
+          {filterChips.length > 0 && <ActiveCatalogFilters chips={filterChips} />}
+          {collection === 'All' && (collectionOptions.length > 1 || drawerCollection) && (
+            <CatalogScopeOptions title="Collection" options={collectionOptions} selected={drawerCollection}
+              onSelect={(value) => { setFilterCollection(value); setPage(1) }} />
+          )}
+          {canFilterProductType && (typeOptions.length > 1 || drawerType) && (
+            <CatalogScopeOptions title="Product type" options={typeOptions} selected={drawerType}
+              onSelect={(value) => { setFilterType(value); setPage(1) }} />
+          )}
+          {drawerGroups.map(renderAttribute)}
+          {rangeGroups.map(({ key, title, unit, options }) => (
+            <FilterGroup key={key} title={title} count={ranges[key] ? 1 : 0}>
+              <CatalogRangeFilter options={options} value={ranges[key] ?? null} unit={unit}
+                onChange={(range) => changeRange(key, range)} />
+            </FilterGroup>
+          ))}
+        </CatalogFilterDrawer>
       )}
 
     </div>
@@ -967,7 +909,7 @@ function Pager({
   const inactivePage = 'border-foreground/25 bg-card text-foreground hover:border-gold-foreground hover:bg-gold/15'
 
   return (
-    <div className="mt-16 flex flex-wrap items-center justify-center gap-3 border-t border-border/70 pt-10 sm:gap-6">
+    <nav aria-label="Catalog pagination" className="mt-16 flex flex-wrap items-center justify-center gap-3 border-t border-border/70 pt-10 sm:gap-6">
       <button
         onClick={() => onChange(page - 1)}
         disabled={page === 1}
@@ -999,7 +941,7 @@ function Pager({
       >
         Next
       </button>
-    </div>
+    </nav>
   )
 }
 
